@@ -80,4 +80,4 @@ avg_oze = df["OZE_Share_Pct"].mean()
 max_oze = df["OZE_Share_Pct"].max()
 avg_price = df["price_eur_mwh"].mean()
 min_price = df["price_eur_mwh"].min()
-corr_oze_price = df["OZE_Share_Pct"].corr(df["price_eur_mwh"])```
+corr_oze_price = df["OZE_Share_Pct"].corr(df["price_eur_mwh"])
