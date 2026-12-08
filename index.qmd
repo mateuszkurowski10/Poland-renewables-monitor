@@ -9,15 +9,36 @@ execute:
 ---
 
 ```{python}
+import time
 import requests
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from datetime import datetime, timedelta, timezone
+from IPython.display import Markdown
 
-# 1. Zakres dat: ostatnie 7 pełnych dni
+# 0. Pobieranie z ponawianiem i walidacją odpowiedzi.
+# Przy błędzie build się zatrzymuje z czytelnym komunikatem, więc w GitHub Pages
+# zostaje ostatni poprawny raport zamiast strony z niepełnymi danymi.
+def fetch_json(url, params, check, retries=3):
+    last_err = None
+    for attempt in range(retries):
+        try:
+            r = requests.get(url, params=params, timeout=30)
+            r.raise_for_status()
+            data = r.json()
+            if not check(data):
+                raise ValueError("odpowiedź ma nieoczekiwaną strukturę")
+            return data
+        except (requests.RequestException, ValueError) as e:
+            last_err = e
+            time.sleep(2 * (attempt + 1))
+    raise RuntimeError(f"Nie udało się pobrać danych z {url} po {retries} próbach: {last_err}")
+
+# 1. Zakres dat: ostatnie 14 pełnych dni (bieżący tydzień + poprzedni do porównania)
 end_dt = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
-start_dt = end_dt - timedelta(days=7)
+split_dt = end_dt - timedelta(days=7)
+start_dt = end_dt - timedelta(days=14)
 
 start_iso = start_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 end_iso = end_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -25,9 +46,11 @@ start_date_str = start_dt.strftime("%Y-%m-%d")
 end_date_str = end_dt.strftime("%Y-%m-%d")
 
 # 2. Miks energetyczny Polski (Energy-Charts API)
-url_power = "https://api.energy-charts.info/public_power"
-params_power = {"country": "pl", "start": start_iso, "end": end_iso}
-res_power = requests.get(url_power, params=params_power, timeout=30).json()
+res_power = fetch_json(
+    "https://api.energy-charts.info/public_power",
+    {"country": "pl", "start": start_iso, "end": end_iso},
+    lambda d: "unix_seconds" in d and bool(d.get("production_types")),
+)
 
 df_power = pd.DataFrame({"timestamp": pd.to_datetime(res_power["unix_seconds"], unit="s", utc=True)})
 for item in res_power["production_types"]:
@@ -36,10 +59,12 @@ for item in res_power["production_types"]:
 # Sprowadzenie danych do pełnych godzin
 df_power = df_power.set_index("timestamp").resample("1h").mean().reset_index()
 
-# 3. Ceny na Rynku Dnia Następnego dla Polski (EUR/MWh)
-url_price = "https://api.energy-charts.info/price"
-params_price = {"bzn": "PL", "start": start_iso, "end": end_iso}
-res_price = requests.get(url_price, params=params_price, timeout=30).json()
+# 3. Ceny na Rynku Dnia Następnego dla Polski
+res_price = fetch_json(
+    "https://api.energy-charts.info/price",
+    {"bzn": "PL", "start": start_iso, "end": end_iso},
+    lambda d: "unix_seconds" in d and "price" in d,
+)
 
 df_price = pd.DataFrame({
     "timestamp": pd.to_datetime(res_price["unix_seconds"], unit="s", utc=True),
@@ -48,16 +73,18 @@ df_price = pd.DataFrame({
 price_unit = res_price.get("unit", "EUR/MWh")
 
 # 4. Pogoda z Open-Meteo (wiatr na 100 m w okolicach Słupska, słońce w okolicach Łodzi)
-url_meteo = "https://api.open-meteo.com/v1/forecast"
-params_meteo = {
-    "latitude": [54.46, 51.75],
-    "longitude": [17.03, 19.45],
-    "hourly": ["wind_speed_100m", "shortwave_radiation"],
-    "start_date": start_date_str,
-    "end_date": end_date_str,
-    "timezone": "UTC"
-}
-res_meteo = requests.get(url_meteo, params=params_meteo, timeout=30).json()
+res_meteo = fetch_json(
+    "https://api.open-meteo.com/v1/forecast",
+    {
+        "latitude": [54.46, 51.75],
+        "longitude": [17.03, 19.45],
+        "hourly": ["wind_speed_100m", "shortwave_radiation"],
+        "start_date": start_date_str,
+        "end_date": end_date_str,
+        "timezone": "UTC"
+    },
+    lambda d: isinstance(d, list) and len(d) == 2 and all("hourly" in x for x in d),
+)
 
 df_weather = pd.DataFrame({
     "timestamp": pd.to_datetime(res_meteo[0]["hourly"]["time"], utc=True),
@@ -66,25 +93,38 @@ df_weather = pd.DataFrame({
 })
 
 # 5. Połączenie danych i wyliczenie udziału OZE
-df = df_power.merge(df_price, on="timestamp", how="inner").merge(df_weather, on="timestamp", how="left")
-df["timestamp_pl"] = df["timestamp"].dt.tz_convert("Europe/Warsaw")
+df_all = df_power.merge(df_price, on="timestamp", how="inner").merge(df_weather, on="timestamp", how="left")
+if df_all.empty:
+    raise RuntimeError("Po połączeniu danych nie zostały żadne wiersze (brak wspólnych godzin w źródłach).")
+df_all["timestamp_pl"] = df_all["timestamp"].dt.tz_convert("Europe/Warsaw")
+df_all["hour"] = df_all["timestamp_pl"].dt.hour
 
-oze_cols = [c for c in ["Solar", "Wind onshore", "Wind offshore", "Hydro Run-of-river and poundage", "Biomass"] if c in df.columns]
+oze_cols = [c for c in ["Solar", "Wind onshore", "Wind offshore", "Hydro Run-of-river and poundage", "Biomass"] if c in df_all.columns]
 all_gen_cols = [c for c in df_power.columns if c not in ["timestamp", "Load", "Cross border electricity trading"]]
 
-df["OZE_MW"] = df[oze_cols].sum(axis=1)
-df["Total_Gen_MW"] = df[all_gen_cols].sum(axis=1)
-df["OZE_Share_Pct"] = (df["OZE_MW"] / df["Total_Gen_MW"]) * 100
+df_all["OZE_MW"] = df_all[oze_cols].sum(axis=1)
+df_all["Total_Gen_MW"] = df_all[all_gen_cols].sum(axis=1)
+df_all["OZE_Share_Pct"] = (df_all["OZE_MW"] / df_all["Total_Gen_MW"]) * 100
 
-# Podstawowe statystyki z ostatnich 7 dni
-avg_oze = df["OZE_Share_Pct"].mean()
-max_oze = df["OZE_Share_Pct"].max()
-avg_price = df["price_eur_mwh"].mean()
-min_price = df["price_eur_mwh"].min()
+# 6. Podział na bieżący i poprzedni tydzień
+df = df_all[df_all["timestamp"] >= split_dt].copy()       # bieżący tydzień (używany w wykresach)
+df_prev = df_all[df_all["timestamp"] < split_dt].copy()   # poprzedni tydzień
+if df.empty:
+    raise RuntimeError("Brak danych z ostatnich 7 dni.")
+
+def policz(d):
+    return {
+        "avg_oze": d["OZE_Share_Pct"].mean(),
+        "max_oze": d["OZE_Share_Pct"].max(),
+        "avg_price": d["price_eur_mwh"].mean(),
+        "min_price": d["price_eur_mwh"].min(),
+    }
+
+cur = policz(df)
+avg_oze, max_oze, avg_price, min_price = cur["avg_oze"], cur["max_oze"], cur["avg_price"], cur["min_price"]
 corr_oze_price = df["OZE_Share_Pct"].corr(df["price_eur_mwh"])
 
 # Korelacja po odjęciu średniego profilu dobowego (usuwa wpływ pory dnia na udział OZE i cenę)
-df["hour"] = df["timestamp_pl"].dt.hour
 oze_res = df["OZE_Share_Pct"] - df.groupby("hour")["OZE_Share_Pct"].transform("mean")
 price_res = df["price_eur_mwh"] - df.groupby("hour")["price_eur_mwh"].transform("mean")
 corr_adj = oze_res.corr(price_res)
@@ -94,6 +134,39 @@ def opisz_korelacje(r):
     sila = "bardzo słaba" if a < 0.2 else "słaba" if a < 0.4 else "umiarkowana" if a < 0.6 else "silna"
     kierunek = "ujemna" if r < 0 else "dodatnia"
     return f"{sila} {kierunek}"
+
+# 7. Porównanie z poprzednim tygodniem
+ma_poprzedni = len(df_prev) >= 24
+if ma_poprzedni:
+    prev = policz(df_prev)
+    def zm_pp(a, b):
+        return f"{a - b:+.1f} pkt proc."
+    def zm_proc(a, b):
+        return f"{a - b:+.2f} {price_unit} ({(a - b) / abs(b) * 100:+.0f}%)" if b else "brak danych"
+    tabela = (
+        "| Wskaźnik | Ten tydzień | Poprzedni tydzień | Zmiana |\n"
+        "|---|---:|---:|---:|\n"
+        f"| Średni udział OZE | {cur['avg_oze']:.1f}% | {prev['avg_oze']:.1f}% | {zm_pp(cur['avg_oze'], prev['avg_oze'])} |\n"
+        f"| Maksymalny udział OZE | {cur['max_oze']:.1f}% | {prev['max_oze']:.1f}% | {zm_pp(cur['max_oze'], prev['max_oze'])} |\n"
+        f"| Średnia cena RDN ({price_unit}) | {cur['avg_price']:.2f} | {prev['avg_price']:.2f} | {zm_proc(cur['avg_price'], prev['avg_price'])} |\n"
+        f"| Minimalna cena RDN ({price_unit}) | {cur['min_price']:.2f} | {prev['min_price']:.2f} | {zm_proc(cur['min_price'], prev['min_price'])} |\n"
+    )
+    d_oze = cur["avg_oze"] - prev["avg_oze"]
+    d_cena = cur["avg_price"] - prev["avg_price"]
+    zdanie_porownanie = (
+        f"W porównaniu z poprzednim tygodniem średni udział OZE "
+        f"{'wzrósł' if d_oze >= 0 else 'spadł'} o {abs(d_oze):.1f} pkt proc., "
+        f"a średnia cena {'wzrosła' if d_cena >= 0 else 'spadła'} o {abs(d_cena):.2f} {price_unit}."
+    )
+else:
+    tabela = ""
+    zdanie_porownanie = "Brak kompletnych danych z poprzedniego tygodnia, więc porównanie pominięto."
+
+# 8. Profil dobowy (bieżący tydzień, czas polski)
+profil = df.groupby("hour").agg(oze=("OZE_Share_Pct", "mean"), cena=("price_eur_mwh", "mean")).reset_index()
+h_oze_max = int(profil.loc[profil["oze"].idxmax(), "hour"])
+h_cena_max = int(profil.loc[profil["cena"].idxmax(), "hour"])
+h_cena_min = int(profil.loc[profil["cena"].idxmin(), "hour"])
 ```
 
 ## Ostatni tydzień w liczbach
@@ -101,6 +174,14 @@ def opisz_korelacje(r):
 Przez ostatnie 7 dni odnawialne źródła pokryły średnio **`{python} f"{avg_oze:.1f}%"`** krajowej produkcji prądu, a w najlepszej godzinie sięgnęły **`{python} f"{max_oze:.1f}%"`**. 
 
 Średnia cena energii na Rynku Dnia Następnego (RDN) wyniosła **`{python} f"{avg_price:.2f} {price_unit}"`** (najtaniej było w godzinie ze stawką **`{python} f"{min_price:.2f} {price_unit}"`**). Korelacja między udziałem OZE a ceną wyniosła **`{python} f"{corr_oze_price:.2f}"`** (zależność **`{python} opisz_korelacje(corr_oze_price)`**). Po odjęciu typowego profilu dobowego, czyli porównując te same godziny w różne dni, wynosi ona **`{python} f"{corr_adj:.2f}"`** (**`{python} opisz_korelacje(corr_adj)`**). Mechanizm *merit order* działa tak, że tania energia z OZE wypiera drogie bloki węglowe i gazowe, ale na cenę wpływają też popyt, import i dostępność elektrowni, więc sam udział OZE nie tłumaczy wszystkiego.
+
+## Na tle poprzedniego tygodnia
+
+`{python} zdanie_porownanie`
+
+```{python}
+Markdown(tabela)
+```
 
 ## Skąd brał się prąd i ile kosztował
 
@@ -147,6 +228,37 @@ fig_mix.update_layout(
 fig_mix.show()
 ```
 
+## Typowa doba
+
+Wykres pokazuje średni udział OZE i średnią cenę dla każdej godziny doby (czas polski) z ostatnich 7 dni. W tym tygodniu udział OZE był przeciętnie najwyższy około godziny **`{python} f"{h_oze_max}:00"`**, najwyższe ceny pojawiały się około **`{python} f"{h_cena_max}:00"`**, a najniższe około **`{python} f"{h_cena_min}:00"`**. Taki profil tłumaczy, dlaczego surowa korelacja z poprzedniej sekcji miesza wpływ OZE z wpływem pory dnia.
+
+```{python}
+fig_profil = go.Figure()
+fig_profil.add_trace(go.Scatter(
+    x=profil["hour"], y=profil["oze"],
+    name="Średni udział OZE [%]",
+    mode="lines+markers",
+    line=dict(width=3)
+))
+fig_profil.add_trace(go.Scatter(
+    x=profil["hour"], y=profil["cena"],
+    name="Średnia cena RDN (EUR/MWh)",
+    yaxis="y2",
+    mode="lines+markers",
+    line=dict(color="black", width=2, dash="dot")
+))
+fig_profil.update_layout(
+    title="Średni profil dobowy: udział OZE i cena",
+    xaxis=dict(title="Godzina doby (czas polski)", dtick=2),
+    yaxis=dict(title="Udział OZE [%]"),
+    yaxis2=dict(title="Cena RDN [EUR/MWh]", overlaying="y", side="right"),
+    hovermode="x unified",
+    legend=dict(orientation="h", yanchor="top", y=-0.25, xanchor="center", x=0.5),
+    margin=dict(t=60, b=120)
+)
+fig_profil.show()
+```
+
 ## Jak udział OZE i wiatr zbijają ceny
 
 Każdy punkt na wykresie to jedna godzina z ostatnich 7 dni. Przy wyższym udziale OZE (oś pozioma) i silniejszym wietrze na Pomorzu (kolor punktów) ceny zwykle są niższe, ale rozrzut jest duży: przy tym samym udziale OZE stawki potrafią się mocno różnić. Linia przerywana to prosta regresji (OLS) dla wszystkich godzin.
@@ -169,3 +281,7 @@ fig_scatter = px.scatter(
 )
 fig_scatter.show()
 ```
+
+---
+
+*Dane: [Energy-Charts](https://api.energy-charts.info/) (produkcja, ceny RDN), [Open-Meteo](https://open-meteo.com/) (pogoda). Okno analizy: ostatnie 7 dni, porównanie z 7 dniami wcześniej.*
