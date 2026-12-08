@@ -1,13 +1,9 @@
-#### Plik 4: `.github/workflows/update-report.yml`
-*(Wpisz w polu nazwy dokładnie całą ścieżkę z ukośnikami – foldery utworzą się same)*
-```yaml
 name: Aktualizacja Raportu OZE
 
 on:
   schedule:
-    # Uruchamia się w każdy poniedziałek o 07:00 UTC (08:00/09:00 czasu polskiego)
     - cron: '0 7 * * 1'
-  workflow_dispatch: # Pozwala uruchomić raport ręcznie jednym kliknięciem z zakładki Actions
+  workflow_dispatch:
   push:
     branches: [ main ]
 
