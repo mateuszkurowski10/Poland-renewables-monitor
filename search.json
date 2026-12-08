@@ -4,14 +4,14 @@
     "href": "index.html",
     "title": "OZE i ceny prądu w Polsce",
     "section": "",
-    "text": "Przez ostatnie 7 dni odnawialne źródła pokryły średnio 8.0% krajowej produkcji prądu, a w najlepszej godzinie sięgnęły 25.0%.\nŚrednia cena energii na Rynku Dnia Następnego (RDN) wyniosła 353.57 EUR/MWh (najtaniej było w godzinie ze stawką 81.55 EUR/MWh). Korelacja między udziałem OZE a ceną na giełdzie osiągnęła -0.35 – im więcej wiatru i słońca w sieci, tym mocniej spadają stawki za MWh, bo tania energia wypycha drogie bloki węglowe i gazowe."
+    "text": "Przez ostatnie 7 dni odnawialne źródła pokryły średnio 8.0% krajowej produkcji prądu, a w najlepszej godzinie sięgnęły 25.0%.\nŚrednia cena energii na Rynku Dnia Następnego (RDN) wyniosła 353.57 EUR / MWh (najtaniej było w godzinie ze stawką 81.55 EUR / MWh). Korelacja między udziałem OZE a ceną wyniosła -0.35 (zależność słaba ujemna). Po odjęciu typowego profilu dobowego, czyli porównując te same godziny w różne dni, wynosi ona -0.37 (słaba ujemna). Mechanizm merit order działa tak, że tania energia z OZE wypiera drogie bloki węglowe i gazowe, ale na cenę wpływają też popyt, import i dostępność elektrowni, więc sam udział OZE nie tłumaczy wszystkiego."
   },
   {
     "objectID": "index.html#ostatni-tydzień-w-liczbach",
     "href": "index.html#ostatni-tydzień-w-liczbach",
     "title": "OZE i ceny prądu w Polsce",
     "section": "",
-    "text": "Przez ostatnie 7 dni odnawialne źródła pokryły średnio 8.0% krajowej produkcji prądu, a w najlepszej godzinie sięgnęły 25.0%.\nŚrednia cena energii na Rynku Dnia Następnego (RDN) wyniosła 353.57 EUR/MWh (najtaniej było w godzinie ze stawką 81.55 EUR/MWh). Korelacja między udziałem OZE a ceną na giełdzie osiągnęła -0.35 – im więcej wiatru i słońca w sieci, tym mocniej spadają stawki za MWh, bo tania energia wypycha drogie bloki węglowe i gazowe."
+    "text": "Przez ostatnie 7 dni odnawialne źródła pokryły średnio 8.0% krajowej produkcji prądu, a w najlepszej godzinie sięgnęły 25.0%.\nŚrednia cena energii na Rynku Dnia Następnego (RDN) wyniosła 353.57 EUR / MWh (najtaniej było w godzinie ze stawką 81.55 EUR / MWh). Korelacja między udziałem OZE a ceną wyniosła -0.35 (zależność słaba ujemna). Po odjęciu typowego profilu dobowego, czyli porównując te same godziny w różne dni, wynosi ona -0.37 (słaba ujemna). Mechanizm merit order działa tak, że tania energia z OZE wypiera drogie bloki węglowe i gazowe, ale na cenę wpływają też popyt, import i dostępność elektrowni, więc sam udział OZE nie tłumaczy wszystkiego."
   },
   {
     "objectID": "index.html#skąd-brał-się-prąd-i-ile-kosztował",
@@ -25,6 +25,6 @@
     "href": "index.html#jak-udział-oze-i-wiatr-zbijają-ceny",
     "title": "OZE i ceny prądu w Polsce",
     "section": "Jak udział OZE i wiatr zbijają ceny",
-    "text": "Jak udział OZE i wiatr zbijają ceny\nKażdy punkt na wykresie to jedna godzina z ostatnich 7 dni. Widać wyraźnie, jak wraz ze wzrostem udziału OZE (oś pozioma) i silniejszym wiatrem na Pomorzu (kolor punktów) ceny przesuwają się w dół."
+    "text": "Jak udział OZE i wiatr zbijają ceny\nKażdy punkt na wykresie to jedna godzina z ostatnich 7 dni. Przy wyższym udziale OZE (oś pozioma) i silniejszym wietrze na Pomorzu (kolor punktów) ceny zwykle są niższe, ale rozrzut jest duży: przy tym samym udziale OZE stawki potrafią się mocno różnić. Linia przerywana to prosta regresji (OLS) dla wszystkich godzin."
   }
 ]
