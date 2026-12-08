@@ -1,8 +1,8 @@
 # Monitor OZE i cen energii w Polsce
 
-[![Aktualizacja Raportu](https://github.com/mateuszkurowski10/poland-renewables-monitor/actions/workflows/update-report.yml/badge.svg)](https://github.com/mateuszkurowski10/poland-renewables-monitor/actions/workflows/update-report.yml)
+[![Aktualizacja Raportu](https://github.com/mateuszkurowski10/Poland-renewables-monitor/actions/workflows/update-report.yml/badge.svg)](https://github.com/mateuszkurowski10/Poland-renewables-monitor/actions/workflows/update-report.yml)
 
-Raport: [mateuszkurowski10.github.io/poland-renewables-monitor](https://mateuszkurowski10.github.io/poland-renewables-monitor/)
+Raport: [mateuszkurowski10.github.io/Poland-renewables-monitor](https://mateuszkurowski10.github.io/Poland-renewables-monitor/)
 
 Projekt powstał, żeby na bieżąco śledzić, jak pogoda i generacja z wiatru oraz słońca wpływają na ceny energii na polskiej giełdzie. Zamiast ręcznie pobierać dane co tydzień, spiąłem cały proces w prosty skrypt, który sam odświeża raport w każdy poniedziałek rano.
 
@@ -35,7 +35,7 @@ Całość opiera się na darmowych narzędziach i nie wymaga żadnych kluczy API
 
 ## Publikacja (GitHub Pages)
 
-Workflow zapisuje gotową stronę w gałęzi `gh-pages`. Żeby strona była dostępna pod adresem raportu, w repozytorium wejdź w **Settings → Pages** i ustaw **Source: Deploy from a branch**, gałąź **gh-pages**, folder **/ (root)**. Repozytorium musi być publiczne (w darmowym planie GitHub Pages działa tylko dla publicznych).
+Workflow zapisuje gotową stronę w gałęzi `gh-pages`, z której działa GitHub Pages (**Settings → Pages → Deploy from a branch → gh-pages / (root)**). Repozytorium musi być publiczne. Uwaga: adres strony rozróżnia wielkość liter, więc link musi wyglądać dokładnie tak jak nazwa repozytorium (`Poland-renewables-monitor`).
 
 ## Pliki w repozytorium
 
