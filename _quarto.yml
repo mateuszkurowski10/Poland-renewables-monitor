@@ -14,9 +14,8 @@ format:
     css: styles.css
     toc: true
     toc-title: "Na stronie"
-    toc-depth: 2
+    toc-depth: 3
     code-fold: true
-    embed-resources: true
     grid:
       body-width: 960px
       margin-width: 220px
