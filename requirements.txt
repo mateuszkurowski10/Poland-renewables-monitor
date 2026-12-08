@@ -1,5 +1,0 @@
-requests
-pandas
-plotly
-jupyter
-pyyaml

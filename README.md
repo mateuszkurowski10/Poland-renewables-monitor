@@ -1,1 +1,0 @@
-# Poland-renewables-monitor
