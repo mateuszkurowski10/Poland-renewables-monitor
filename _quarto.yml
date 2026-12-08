@@ -2,16 +2,21 @@ project:
   type: website
   output-dir: _site
 
+lang: pl
+
 website:
   title: "OZE i ceny prądu w Polsce"
-  navbar:
-    left:
-      - href: index.qmd
-        text: Raport tygodniowy
+  search: false
 
 format:
   html:
     theme: cosmo
+    css: styles.css
     toc: true
+    toc-title: "Na stronie"
+    toc-depth: 2
     code-fold: true
-    self-contained: true
+    embed-resources: true
+    grid:
+      body-width: 960px
+      margin-width: 220px
