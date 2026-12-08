@@ -1,7 +1,7 @@
 ---
 title: "OZE i ceny prądu w Polsce"
 subtitle: "Cotygodniowe zestawienie danych z Energy-Charts oraz Open-Meteo"
-date: today
+date: now
 date-format: "DD.MM.YYYY, HH:mm"
 execute:
   echo: false
@@ -44,7 +44,8 @@ res_price = requests.get(url_price, params=params_price, timeout=30).json()
 df_price = pd.DataFrame({
     "timestamp": pd.to_datetime(res_price["unix_seconds"], unit="s", utc=True),
     "price_eur_mwh": res_price["price"]
-})
+}).dropna(subset=["price_eur_mwh"])
+price_unit = res_price.get("unit", "EUR/MWh")
 
 # 4. Pogoda z Open-Meteo (wiatr na 100 m w okolicach Słupska, słońce w okolicach Łodzi)
 url_meteo = "https://api.open-meteo.com/v1/forecast"
@@ -81,13 +82,25 @@ max_oze = df["OZE_Share_Pct"].max()
 avg_price = df["price_eur_mwh"].mean()
 min_price = df["price_eur_mwh"].min()
 corr_oze_price = df["OZE_Share_Pct"].corr(df["price_eur_mwh"])
+
+# Korelacja po odjęciu średniego profilu dobowego (usuwa wpływ pory dnia na udział OZE i cenę)
+df["hour"] = df["timestamp_pl"].dt.hour
+oze_res = df["OZE_Share_Pct"] - df.groupby("hour")["OZE_Share_Pct"].transform("mean")
+price_res = df["price_eur_mwh"] - df.groupby("hour")["price_eur_mwh"].transform("mean")
+corr_adj = oze_res.corr(price_res)
+
+def opisz_korelacje(r):
+    a = abs(r)
+    sila = "bardzo słaba" if a < 0.2 else "słaba" if a < 0.4 else "umiarkowana" if a < 0.6 else "silna"
+    kierunek = "ujemna" if r < 0 else "dodatnia"
+    return f"{sila} {kierunek}"
 ```
 
 ## Ostatni tydzień w liczbach
 
 Przez ostatnie 7 dni odnawialne źródła pokryły średnio **`{python} f"{avg_oze:.1f}%"`** krajowej produkcji prądu, a w najlepszej godzinie sięgnęły **`{python} f"{max_oze:.1f}%"`**. 
 
-Średnia cena energii na Rynku Dnia Następnego (RDN) wyniosła **`{python} f"{avg_price:.2f} EUR/MWh"`** (najtaniej było w godzinie ze stawką **`{python} f"{min_price:.2f} EUR/MWh"`**). Korelacja między udziałem OZE a ceną na giełdzie osiągnęła **`{python} f"{corr_oze_price:.2f}"`** – im więcej wiatru i słońca w sieci, tym mocniej spadają stawki za MWh, bo tania energia wypycha drogie bloki węglowe i gazowe.
+Średnia cena energii na Rynku Dnia Następnego (RDN) wyniosła **`{python} f"{avg_price:.2f} {price_unit}"`** (najtaniej było w godzinie ze stawką **`{python} f"{min_price:.2f} {price_unit}"`**). Korelacja między udziałem OZE a ceną wyniosła **`{python} f"{corr_oze_price:.2f}"`** (zależność **`{python} opisz_korelacje(corr_oze_price)`**). Po odjęciu typowego profilu dobowego, czyli porównując te same godziny w różne dni, wynosi ona **`{python} f"{corr_adj:.2f}"`** (**`{python} opisz_korelacje(corr_adj)`**). Mechanizm *merit order* działa tak, że tania energia z OZE wypiera drogie bloki węglowe i gazowe, ale na cenę wpływają też popyt, import i dostępność elektrowni, więc sam udział OZE nie tłumaczy wszystkiego.
 
 ## Skąd brał się prąd i ile kosztował
 
@@ -128,14 +141,15 @@ fig_mix.update_layout(
     yaxis=dict(title="Generacja [MW]"),
     yaxis2=dict(title="Cena RDN [EUR/MWh]", overlaying="y", side="right"),
     hovermode="x unified",
-    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+    legend=dict(orientation="h", yanchor="top", y=-0.2, xanchor="center", x=0.5),
+    margin=dict(t=60, b=120)
 )
 fig_mix.show()
 ```
 
 ## Jak udział OZE i wiatr zbijają ceny
 
-Każdy punkt na wykresie to jedna godzina z ostatnich 7 dni. Widać wyraźnie, jak wraz ze wzrostem udziału OZE (oś pozioma) i silniejszym wiatrem na Pomorzu (kolor punktów) ceny przesuwają się w dół.
+Każdy punkt na wykresie to jedna godzina z ostatnich 7 dni. Przy wyższym udziale OZE (oś pozioma) i silniejszym wietrze na Pomorzu (kolor punktów) ceny zwykle są niższe, ale rozrzut jest duży: przy tym samym udziale OZE stawki potrafią się mocno różnić. Linia przerywana to prosta regresji (OLS) dla wszystkich godzin.
 
 ```{python}
 fig_scatter = px.scatter(
@@ -149,7 +163,9 @@ fig_scatter = px.scatter(
         "wind_speed_100m_kmh": "Wiatr na 100 m [km/h]"
     },
     title="Zależność ceny prądu od udziału OZE i wietrzności na Pomorzu",
-    opacity=0.8
+    opacity=0.8,
+    trendline="ols",
+    trendline_color_override="black"
 )
 fig_scatter.show()
 ```
