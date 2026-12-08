@@ -1,0 +1,17 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "OZE i ceny prądu w Polsce"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Raport tygodniowy
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    code-fold: true
+    self-contained: true
