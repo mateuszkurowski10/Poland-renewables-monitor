@@ -81,3 +81,75 @@ max_oze = df["OZE_Share_Pct"].max()
 avg_price = df["price_eur_mwh"].mean()
 min_price = df["price_eur_mwh"].min()
 corr_oze_price = df["OZE_Share_Pct"].corr(df["price_eur_mwh"])
+```
+
+## Ostatni tydzień w liczbach
+
+Przez ostatnie 7 dni odnawialne źródła pokryły średnio **`{python} f"{avg_oze:.1f}%"`** krajowej produkcji prądu, a w najlepszej godzinie sięgnęły **`{python} f"{max_oze:.1f}%"`**. 
+
+Średnia cena energii na Rynku Dnia Następnego (RDN) wyniosła **`{python} f"{avg_price:.2f} EUR/MWh"`** (najtaniej było w godzinie ze stawką **`{python} f"{min_price:.2f} EUR/MWh"`**). Korelacja między udziałem OZE a ceną na giełdzie osiągnęła **`{python} f"{corr_oze_price:.2f}"`** – im więcej wiatru i słońca w sieci, tym mocniej spadają stawki za MWh, bo tania energia wypycha drogie bloki węglowe i gazowe.
+
+## Skąd brał się prąd i ile kosztował
+
+Poniższy wykres pokazuje godzinową produkcję z głównych źródeł (lewa oś) zestawioną z cenami giełdowymi (czarna przerywana linia, prawa oś).
+
+```{python}
+nazwy_zrodel = {
+    "Fossil hard coal": "Węgiel kamienny",
+    "Fossil brown coal/lignite": "Węgiel brunatny",
+    "Fossil gas": "Gaz",
+    "Wind onshore": "Wiatr",
+    "Solar": "Fotowoltaika",
+    "Biomass": "Biomasa"
+}
+
+fig_mix = go.Figure()
+for col_en, col_pl in nazwy_zrodel.items():
+    if col_en in df.columns:
+        fig_mix.add_trace(go.Scatter(
+            x=df["timestamp_pl"],
+            y=df[col_en],
+            name=col_pl,
+            stackgroup="one",
+            mode="none"
+        ))
+
+fig_mix.add_trace(go.Scatter(
+    x=df["timestamp_pl"],
+    y=df["price_eur_mwh"],
+    name="Cena RDN (EUR/MWh)",
+    yaxis="y2",
+    line=dict(color="black", width=2, dash="dot")
+))
+
+fig_mix.update_layout(
+    title="Produkcja energii według źródeł na tle cen giełdowych",
+    xaxis_title="Data i godzina",
+    yaxis=dict(title="Generacja [MW]"),
+    yaxis2=dict(title="Cena RDN [EUR/MWh]", overlaying="y", side="right"),
+    hovermode="x unified",
+    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+)
+fig_mix.show()
+```
+
+## Jak udział OZE i wiatr zbijają ceny
+
+Każdy punkt na wykresie to jedna godzina z ostatnich 7 dni. Widać wyraźnie, jak wraz ze wzrostem udziału OZE (oś pozioma) i silniejszym wiatrem na Pomorzu (kolor punktów) ceny przesuwają się w dół.
+
+```{python}
+fig_scatter = px.scatter(
+    df,
+    x="OZE_Share_Pct",
+    y="price_eur_mwh",
+    color="wind_speed_100m_kmh",
+    labels={
+        "OZE_Share_Pct": "Udział OZE w produkcji [%]",
+        "price_eur_mwh": "Cena energii [EUR/MWh]",
+        "wind_speed_100m_kmh": "Wiatr na 100 m [km/h]"
+    },
+    title="Zależność ceny prądu od udziału OZE i wietrzności na Pomorzu",
+    opacity=0.8
+)
+fig_scatter.show()
+```
