@@ -15,7 +15,10 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from datetime import datetime, timedelta, timezone
-from IPython.display import Markdown
+import plotly.io as pio
+from IPython.display import Markdown, HTML
+
+pio.templates.default = "plotly_white"
 
 # 0. Pobieranie z ponawianiem i walidacją odpowiedzi.
 # Przy błędzie build się zatrzymuje z czytelnym komunikatem, więc w GitHub Pages
@@ -171,6 +174,33 @@ h_cena_min = int(profil.loc[profil["cena"].idxmin(), "hour"])
 
 ## Ostatni tydzień w liczbach
 
+```{python}
+def karta(etykieta, wartosc, delta=None, dobrze_gdy_rosnie=None):
+    klasa, tekst = "", ""
+    if delta is not None:
+        tekst = delta[0]
+        if dobrze_gdy_rosnie is not None and delta[1] != 0:
+            klasa = " good" if (delta[1] > 0) == dobrze_gdy_rosnie else " bad"
+        tekst += " vs poprzedni tydzień"
+    return (f'<div class="kpi"><div class="l">{etykieta}</div><div class="v">{wartosc}</div>'
+            f'<div class="d{klasa}">{tekst}</div></div>')
+
+if ma_poprzedni:
+    d_avg_oze = (f"{cur['avg_oze'] - prev['avg_oze']:+.1f} pkt proc.", cur['avg_oze'] - prev['avg_oze'])
+    d_max_oze = (f"{cur['max_oze'] - prev['max_oze']:+.1f} pkt proc.", cur['max_oze'] - prev['max_oze'])
+    d_avg_pr = (f"{cur['avg_price'] - prev['avg_price']:+.0f} {price_unit}", cur['avg_price'] - prev['avg_price'])
+    d_min_pr = (f"{cur['min_price'] - prev['min_price']:+.0f} {price_unit}", cur['min_price'] - prev['min_price'])
+else:
+    d_avg_oze = d_max_oze = d_avg_pr = d_min_pr = None
+
+HTML('<div class="kpi-row">'
+     + karta("Średni udział OZE", f"{cur['avg_oze']:.1f}%", d_avg_oze, True)
+     + karta("Maks. udział OZE", f"{cur['max_oze']:.1f}%", d_max_oze, True)
+     + karta("Średnia cena RDN", f"{cur['avg_price']:.0f} <small>{price_unit}</small>", d_avg_pr, False)
+     + karta("Minimalna cena RDN", f"{cur['min_price']:.0f} <small>{price_unit}</small>", d_min_pr, False)
+     + '</div>')
+```
+
 Przez ostatnie 7 dni odnawialne źródła pokryły średnio **`{python} f"{avg_oze:.1f}%"`** krajowej produkcji prądu, a w najlepszej godzinie sięgnęły **`{python} f"{max_oze:.1f}%"`**. 
 
 Średnia cena energii na Rynku Dnia Następnego (RDN) wyniosła **`{python} f"{avg_price:.2f} {price_unit}"`** (najtaniej było w godzinie ze stawką **`{python} f"{min_price:.2f} {price_unit}"`**). Korelacja między udziałem OZE a ceną wyniosła **`{python} f"{corr_oze_price:.2f}"`** (zależność **`{python} opisz_korelacje(corr_oze_price)`**). Po odjęciu typowego profilu dobowego, czyli porównując te same godziny w różne dni, wynosi ona **`{python} f"{corr_adj:.2f}"`** (**`{python} opisz_korelacje(corr_adj)`**). Mechanizm *merit order* działa tak, że tania energia z OZE wypiera drogie bloki węglowe i gazowe, ale na cenę wpływają też popyt, import i dostępność elektrowni, więc sam udział OZE nie tłumaczy wszystkiego.
@@ -196,6 +226,14 @@ nazwy_zrodel = {
     "Solar": "Fotowoltaika",
     "Biomass": "Biomasa"
 }
+kolory_zrodel = {
+    "Fossil hard coal": "#4b5563",
+    "Fossil brown coal/lignite": "#92623a",
+    "Fossil gas": "#e08a3c",
+    "Wind onshore": "#2a9d8f",
+    "Solar": "#f2c14e",
+    "Biomass": "#6a994e"
+}
 
 fig_mix = go.Figure()
 for col_en, col_pl in nazwy_zrodel.items():
@@ -205,7 +243,8 @@ for col_en, col_pl in nazwy_zrodel.items():
             y=df[col_en],
             name=col_pl,
             stackgroup="one",
-            mode="none"
+            mode="none",
+            fillcolor=kolory_zrodel[col_en]
         ))
 
 fig_mix.add_trace(go.Scatter(
