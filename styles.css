@@ -1,0 +1,80 @@
+/* Typografia i ogólny wygląd */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #1f2937;
+}
+
+h2 {
+  margin-top: 2.2rem;
+  font-weight: 700;
+  border-bottom: 2px solid #e5e7eb;
+  padding-bottom: .3rem;
+}
+
+.quarto-title-block .quarto-title-meta-heading {
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+/* Karty ze wskaźnikami */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 1rem 0 1.5rem;
+}
+
+.kpi {
+  background: #f8fafc;
+  border: 1px solid #e3e8ee;
+  border-left: 4px solid #2a9d8f;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.kpi .l {
+  font-size: .72rem;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.kpi .v {
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-top: 2px;
+}
+
+.kpi .d {
+  font-size: .78rem;
+  margin-top: 4px;
+  color: #6b7280;
+}
+
+.kpi .d.good { color: #15803d; }
+.kpi .d.bad  { color: #b91c1c; }
+
+/* Tabele */
+table {
+  font-size: .92rem;
+}
+
+table thead th {
+  background: #f1f5f9;
+}
+
+/* Wykresy: lekka ramka i odstęp */
+.plotly-graph-div, .js-plotly-plot {
+  margin: .5rem 0 1.5rem;
+}
+
+/* Stopka ze źródłami */
+hr + p em {
+  font-size: .85rem;
+  color: #6b7280;
+}
+
+@media (max-width: 576px) {
+  .kpi .v { font-size: 1.4rem; }
+}
