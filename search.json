@@ -14,6 +14,13 @@
     "text": "Przez ostatnie 7 dni odnawialne źródła pokryły średnio 8.0% krajowej produkcji prądu, a w najlepszej godzinie sięgnęły 25.0%.\nŚrednia cena energii na Rynku Dnia Następnego (RDN) wyniosła 353.57 EUR / MWh (najtaniej było w godzinie ze stawką 81.55 EUR / MWh). Korelacja między udziałem OZE a ceną wyniosła -0.35 (zależność słaba ujemna). Po odjęciu typowego profilu dobowego, czyli porównując te same godziny w różne dni, wynosi ona -0.37 (słaba ujemna). Mechanizm merit order działa tak, że tania energia z OZE wypiera drogie bloki węglowe i gazowe, ale na cenę wpływają też popyt, import i dostępność elektrowni, więc sam udział OZE nie tłumaczy wszystkiego."
   },
   {
+    "objectID": "index.html#na-tle-poprzedniego-tygodnia",
+    "href": "index.html#na-tle-poprzedniego-tygodnia",
+    "title": "OZE i ceny prądu w Polsce",
+    "section": "Na tle poprzedniego tygodnia",
+    "text": "Na tle poprzedniego tygodnia\nW porównaniu z poprzednim tygodniem średni udział OZE spadł o 4.3 pkt proc., a średnia cena wzrosła o 99.25 EUR / MWh.\n\n\n\n\n\n\n\n\n\n\n\nWskaźnik\nTen tydzień\nPoprzedni tydzień\nZmiana\n\n\n\n\nŚredni udział OZE\n8.0%\n12.3%\n-4.3 pkt proc.\n\n\nMaksymalny udział OZE\n25.0%\n43.2%\n-18.2 pkt proc.\n\n\nŚrednia cena RDN (EUR / MWh)\n353.57\n254.32\n+99.25 EUR / MWh (+39%)\n\n\nMinimalna cena RDN (EUR / MWh)\n81.55\n-20.00\n+101.55 EUR / MWh (+508%)"
+  },
+  {
     "objectID": "index.html#skąd-brał-się-prąd-i-ile-kosztował",
     "href": "index.html#skąd-brał-się-prąd-i-ile-kosztował",
     "title": "OZE i ceny prądu w Polsce",
@@ -21,10 +28,17 @@
     "text": "Skąd brał się prąd i ile kosztował\nPoniższy wykres pokazuje godzinową produkcję z głównych źródeł (lewa oś) zestawioną z cenami giełdowymi (czarna przerywana linia, prawa oś)."
   },
   {
+    "objectID": "index.html#typowa-doba",
+    "href": "index.html#typowa-doba",
+    "title": "OZE i ceny prądu w Polsce",
+    "section": "Typowa doba",
+    "text": "Typowa doba\nWykres pokazuje średni udział OZE i średnią cenę dla każdej godziny doby (czas polski) z ostatnich 7 dni. W tym tygodniu udział OZE był przeciętnie najwyższy około godziny 9:00, najwyższe ceny pojawiały się około 17:00, a najniższe około 5:00. Taki profil tłumaczy, dlaczego surowa korelacja z poprzedniej sekcji miesza wpływ OZE z wpływem pory dnia."
+  },
+  {
     "objectID": "index.html#jak-udział-oze-i-wiatr-zbijają-ceny",
     "href": "index.html#jak-udział-oze-i-wiatr-zbijają-ceny",
     "title": "OZE i ceny prądu w Polsce",
     "section": "Jak udział OZE i wiatr zbijają ceny",
-    "text": "Jak udział OZE i wiatr zbijają ceny\nKażdy punkt na wykresie to jedna godzina z ostatnich 7 dni. Przy wyższym udziale OZE (oś pozioma) i silniejszym wietrze na Pomorzu (kolor punktów) ceny zwykle są niższe, ale rozrzut jest duży: przy tym samym udziale OZE stawki potrafią się mocno różnić. Linia przerywana to prosta regresji (OLS) dla wszystkich godzin."
+    "text": "Jak udział OZE i wiatr zbijają ceny\nKażdy punkt na wykresie to jedna godzina z ostatnich 7 dni. Przy wyższym udziale OZE (oś pozioma) i silniejszym wietrze na Pomorzu (kolor punktów) ceny zwykle są niższe, ale rozrzut jest duży: przy tym samym udziale OZE stawki potrafią się mocno różnić. Linia przerywana to prosta regresji (OLS) dla wszystkich godzin.\n\n\n                            \n                                            \n\n\n\nDane: Energy-Charts (produkcja, ceny RDN), Open-Meteo (pogoda). Okno analizy: ostatnie 7 dni, porównanie z 7 dniami wcześniej."
   }
 ]
