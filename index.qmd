@@ -51,6 +51,7 @@ KOLORY = {
 COL_OZE = "#15803d"      # udział OZE ogółem
 COL_CENA = "#111827"     # cena RDN
 COL_EMISJE = "#7c3aed"   # emisje CO2
+COL_TREND = "#dc2626"    # linie trendu (regresja) na wszystkich wykresach
 
 # 0. Pobieranie z ponawianiem i walidacją odpowiedzi.
 # Przy błędzie build się zatrzymuje z czytelnym komunikatem, więc w GitHub Pages
@@ -290,7 +291,7 @@ wiersz_kart(
 
 Przez ostatnie 7 dni odnawialne źródła pokryły średnio **`{python} f"{avg_oze:.1f}%"`** krajowej produkcji prądu, a w najlepszej godzinie sięgnęły **`{python} f"{max_oze:.1f}%"`**. 
 
-Średnia cena energii na Rynku Dnia Następnego (RDN) wyniosła **`{python} f"{avg_price:.2f} {price_unit}"`** (najtaniej było w godzinie ze stawką **`{python} f"{min_price:.2f} {price_unit}"`**). Korelacja między udziałem OZE a ceną wyniosła **`{python} f"{corr_oze_price:.2f}"`** (zależność **`{python} opisz_korelacje(corr_oze_price)`**). Po odjęciu typowego profilu dobowego, czyli porównując te same godziny w różne dni, wynosi ona **`{python} f"{corr_adj:.2f}"`** (**`{python} opisz_korelacje(corr_adj)`**). Mechanizm *merit order* działa tak, że tania energia z OZE wypiera drogie bloki węglowe i gazowe, ale na cenę wpływają też popyt, import i dostępność elektrowni, więc sam udział OZE nie tłumaczy wszystkiego.
+Średnia cena energii na Rynku Dnia Następnego (RDN, czyli giełdowa cena prądu ustalana dzień przed dostawą) wyniosła **`{python} f"{avg_price:.2f} {price_unit}"`** (najtaniej było w godzinie ze stawką **`{python} f"{min_price:.2f} {price_unit}"`**). Korelacja między udziałem OZE a ceną wyniosła **`{python} f"{corr_oze_price:.2f}"`** (zależność **`{python} opisz_korelacje(corr_oze_price)`**). Po odjęciu typowego profilu dobowego, czyli porównując te same godziny w różne dni, wynosi ona **`{python} f"{corr_adj:.2f}"`** (**`{python} opisz_korelacje(corr_adj)`**). Mechanizm *merit order* działa tak, że tania energia z OZE wypiera drogie bloki węglowe i gazowe, ale na cenę wpływają też popyt, import i dostępność elektrowni, więc sam udział OZE nie tłumaczy wszystkiego.
 
 ## Na tle poprzedniego tygodnia
 
@@ -303,6 +304,26 @@ Markdown(tabela)
 ## Szczegóły
 
 Dalsza część raportu jest podzielona na zakładki: miks i OZE, ceny, pogoda, emisje oraz kontekst (sąsiedzi i trendy).
+
+```{=html}
+<details class="slowniczek">
+<summary>Słowniczek pojęć</summary>
+<dl>
+<dt>Cena RDN</dt>
+<dd>Cena z Rynku Dnia Następnego, czyli giełdowego rynku, na którym prąd na każdą godzinę kolejnej doby kupuje się i sprzedaje dzień wcześniej. To podstawowy punkt odniesienia dla hurtowych cen energii. Raport pokazuje ją w EUR/MWh (1 MWh to 1000 kWh) dla polskiej strefy cenowej, według danych Energy-Charts.</dd>
+<dt>Udział OZE</dt>
+<dd>Produkcja z wiatru, słońca, wody, biomasy i pozostałych źródeł odnawialnych podzielona przez całą produkcję prądu w danej godzinie. Nie uwzględnia importu ani zużycia.</dd>
+<dt>Inne OZE</dt>
+<dd>Odnawialne serie, które Energy-Charts podaje osobno poza wiatrem, słońcem, biomasą i wodą. Dokładne nazwy są wypisane pod wykresem struktury OZE.</dd>
+<dt>Obciążenie rezydualne</dt>
+<dd>Zapotrzebowanie na prąd pomniejszone o produkcję z wiatru i fotowoltaiki, czyli to, co muszą pokryć pozostałe elektrownie.</dd>
+<dt>Wykorzystanie mocy</dt>
+<dd>Średnia produkcja podzielona przez moc zainstalowaną. Pozwala porównywać tygodnie mimo rozbudowy instalacji.</dd>
+<dt>Merit order</dt>
+<dd>Zasada, według której elektrownie z najtańszą energią (zwykle OZE) są uruchamiane pierwsze, a drogie źródła dopiero gdy ich brakuje, co obniża cenę, gdy OZE produkują dużo.</dd>
+</dl>
+</details>
+```
 
 ::: {.panel-tabset}
 
@@ -397,10 +418,14 @@ try:
     fig_area.show()
 
     glowne = udzial.index[0]
+    notka = ""
+    if "Inne OZE" in grupy:
+        notka = (f" „Inne OZE” to pozostałe odnawialne serie, które Energy-Charts podaje osobno "
+                 f"(w tych danych: {', '.join(grupy['Inne OZE'])}).")
     display(Markdown(
         f"Najwięcej energii odnawialnej dał w tym tygodniu **{glowne.lower()}** "
         f"(**{udzial.iloc[0]:.0f}%** produkcji z OZE). Fotowoltaika wyraźnie pracuje w rytmie dnia, "
-        "a wiatr zależy od frontów pogodowych i potrafi dawać moc także nocą."
+        "a wiatr zależy od frontów pogodowych i potrafi dawać moc także nocą." + notka
     ))
 except Exception as e:
     display(Markdown(f"*Wykres pominięty: {e}*"))
@@ -521,7 +546,7 @@ except Exception:
 
 ### Cena a udział OZE i wiatr
 
-Każdy punkt na wykresie to jedna godzina z ostatnich 7 dni. Przy wyższym udziale OZE (oś pozioma) i silniejszym wietrze na Pomorzu (kolor punktów) ceny zwykle są niższe, ale rozrzut jest duży: przy tym samym udziale OZE stawki potrafią się mocno różnić. Linia to prosta regresji (OLS) dla wszystkich godzin.
+Każdy punkt na wykresie to jedna godzina z ostatnich 7 dni. Przy wyższym udziale OZE (oś pozioma) i silniejszym wietrze na Pomorzu, mierzonym w Słupsku (kolor punktów) ceny zwykle są niższe, ale rozrzut jest duży: przy tym samym udziale OZE stawki potrafią się mocno różnić. Linia to prosta regresji (OLS) dla wszystkich godzin.
 
 ```{python}
 fig_scatter = px.scatter(
@@ -532,7 +557,7 @@ fig_scatter = px.scatter(
         "wind_speed_100m_kmh": "Wiatr na 100 m [km/h]"
     },
     title="Zależność ceny prądu od udziału OZE i wietrzności na Pomorzu",
-    color_continuous_scale="Teal", opacity=0.8, trendline="ols", trendline_color_override="black"
+    color_continuous_scale="Teal", opacity=0.8, trendline="ols", trendline_color_override=COL_TREND
 )
 fig_scatter.show()
 ```
@@ -547,12 +572,11 @@ try:
         raise ValueError("brak serii zapotrzebowania w danych")
     d_rl = df.dropna(subset=["Residual_Load_MW", "price_eur_mwh"])
     fig_rl = px.scatter(
-        d_rl, x="Residual_Load_MW", y="price_eur_mwh", color="hour",
-        color_continuous_scale="Twilight",
+        d_rl, x="Residual_Load_MW", y="price_eur_mwh", color_discrete_sequence=[COL_CENA],
         labels={"Residual_Load_MW": "Obciążenie rezydualne [MW]",
-                "price_eur_mwh": f"Cena energii [{price_unit}]", "hour": "Godzina"},
-        title="Cena a obciążenie rezydualne", opacity=0.8,
-        trendline="ols", trendline_color_override="black"
+                "price_eur_mwh": f"Cena energii [{price_unit}]"},
+        title="Cena a obciążenie rezydualne", opacity=0.5,
+        trendline="ols", trendline_color_override=COL_TREND
     )
     fig_rl.show()
 except Exception as e:
@@ -588,7 +612,7 @@ except Exception as e:
 
 ### Pogoda a produkcja
 
-Czy średni wiatr z 6 miast i nasłonecznienie dobrze tłumaczą produkcję z wiatru i fotowoltaiki? To jednocześnie sprawdzian jakości użytych danych pogodowych.
+Czy średni wiatr i nasłonecznienie z 6 miast (**`{python} ", ".join(LOKALIZACJE)`**) dobrze tłumaczą produkcję z wiatru i fotowoltaiki? To jednocześnie sprawdzian jakości użytych danych pogodowych. Punkty rozłożone są po kraju, ale nie są ważone mocą instalacji, więc to ogólny wskaźnik pogody, a nie dokładna pogoda przy farmach.
 
 ```{python}
 try:
@@ -598,7 +622,7 @@ try:
     ]:
         d_w = df.dropna(subset=[x, y])
         fig_w = px.scatter(d_w, x=x, y=y, labels={x: xl, y: yl}, title=tytul, opacity=0.7,
-                           color_discrete_sequence=[kol], trendline="ols", trendline_color_override="black")
+                           color_discrete_sequence=[kol], trendline="ols", trendline_color_override=COL_TREND)
         r2 = px.get_trendline_results(fig_w).iloc[0]["px_fit_results"].rsquared
         fig_w.update_layout(title=f"{tytul} (R² = {r2:.2f})")
         fig_w.show()
@@ -651,10 +675,10 @@ Gdy rośnie produkcja z wiatru i słońca, spada produkcja z węgla i gazu. Poni
 try:
     d_f = df.dropna(subset=["RES_MW", "Fossil_MW"])
     fig_f = px.scatter(
-        d_f, x="RES_MW", y="Fossil_MW", color="hour", color_continuous_scale="Twilight",
-        labels={"RES_MW": "Wiatr + fotowoltaika [MW]", "Fossil_MW": "Węgiel + gaz [MW]", "hour": "Godzina"},
+        d_f, x="RES_MW", y="Fossil_MW", color_discrete_sequence=[KOLORY["Węgiel kamienny"]],
+        labels={"RES_MW": "Wiatr + fotowoltaika [MW]", "Fossil_MW": "Węgiel + gaz [MW]"},
         title="Produkcja z paliw kopalnych a produkcja z wiatru i słońca",
-        opacity=0.8, trendline="ols", trendline_color_override="black"
+        opacity=0.5, trendline="ols", trendline_color_override=COL_TREND
     )
     fig_f.show()
     formula = "Fossil_MW ~ RES_MW + Load" if ma_load else "Fossil_MW ~ RES_MW"
@@ -705,6 +729,7 @@ Udział OZE i średnia cena RDN w ostatnich 7 dniach dla Polski, Niemiec, Danii 
 try:
     KRAJE = {"Polska": ("pl", "PL"), "Niemcy": ("de", "DE-LU"), "Dania": ("dk", "DK1"), "Czechy": ("cz", "CZ")}
     wiersze_k = []
+    bledy_k = []
     for nazwa, (kod, bzn) in KRAJE.items():
         try:
             if nazwa == "Polska":
@@ -716,16 +741,22 @@ try:
                 p, _ = pobierz_cene(bzn, split_iso, end_iso)
                 cena = p["price_eur_mwh"].mean()
             wiersze_k.append((nazwa, share, cena))
-        except Exception:
-            continue
+        except Exception as e_k:
+            bledy_k.append(f"{nazwa} ({e_k})")
     if len(wiersze_k) < 2:
         raise ValueError("nie udało się pobrać danych dla sąsiadów")
     dk = pd.DataFrame(wiersze_k, columns=["Kraj", "udzial", "cena"])
     fig_k = make_subplots(rows=1, cols=2, subplot_titles=("Średni udział OZE [%]", f"Średnia cena RDN [{price_unit}]"))
-    fig_k.add_trace(go.Bar(x=dk["Kraj"], y=dk["udzial"], marker_color=COL_OZE, showlegend=False), row=1, col=1)
-    fig_k.add_trace(go.Bar(x=dk["Kraj"], y=dk["cena"], marker_color=COL_CENA, showlegend=False), row=1, col=2)
+    fig_k.add_trace(go.Bar(x=dk["Kraj"], y=dk["udzial"], marker_color=COL_OZE, showlegend=False,
+                           text=[f"{v:.1f}%" for v in dk["udzial"]], textposition="outside", cliponaxis=False), row=1, col=1)
+    fig_k.add_trace(go.Bar(x=dk["Kraj"], y=dk["cena"], marker_color=COL_CENA, showlegend=False,
+                           text=[f"{v:.0f}" for v in dk["cena"]], textposition="outside", cliponaxis=False), row=1, col=2)
+    fig_k.update_yaxes(range=[0, dk["udzial"].max() * 1.18], row=1, col=1)
+    fig_k.update_yaxes(range=[0, dk["cena"].max() * 1.18], row=1, col=2)
     fig_k.update_layout(title="Porównanie z sąsiadami", margin=dict(t=80))
     fig_k.show()
+    if bledy_k:
+        display(Markdown("*Nie udało się pobrać danych dla: " + "; ".join(bledy_k) + ".*"))
 except Exception as e:
     display(Markdown(f"*Porównanie pominięte: {e}*"))
 ```
@@ -790,4 +821,4 @@ document.addEventListener("shown.bs.tab", function () {
 
 ---
 
-*Dane: [Energy-Charts](https://api.energy-charts.info/) (produkcja, ceny RDN, moc zainstalowana), [Open-Meteo](https://open-meteo.com/) (pogoda i prognoza z 6 lokalizacji). Okno analizy: ostatnie 7 dni, porównanie z 7 dniami wcześniej. Udział OZE liczony jest względem sumy wszystkich źródeł produkcji, bez serii zapotrzebowania, salda wymiany i udziałów procentowych. Za OZE uznano wiatr, słońce, wodę (przepływową i zbiornikową), biomasę i geotermię.*
+*Dane: [Energy-Charts](https://api.energy-charts.info/) (produkcja, ceny RDN, moc zainstalowana), [Open-Meteo](https://open-meteo.com/) (pogoda i prognoza z 6 lokalizacji: `{python} ", ".join(LOKALIZACJE)`). Okno analizy: ostatnie 7 dni, porównanie z 7 dniami wcześniej. Udział OZE liczony jest względem sumy wszystkich źródeł produkcji, bez serii zapotrzebowania, salda wymiany i udziałów procentowych. Za OZE uznano wiatr, słońce, wodę (przepływową i zbiornikową), biomasę i geotermię.*
