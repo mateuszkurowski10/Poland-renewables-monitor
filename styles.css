@@ -1,101 +1,129 @@
-/* Typografia i ogólny wygląd */
+/* Typografia */
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color: #1f2937;
+  font-feature-settings: "tnum" 1;
+}
+
+h2, h3 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #111827;
 }
 
 h2 {
-  margin-top: 2.2rem;
-  font-weight: 700;
-  border-bottom: 2px solid #e5e7eb;
-  padding-bottom: .3rem;
+  margin-top: 2.4rem;
+  padding-bottom: .35rem;
+  border-bottom: 1px solid #d1d5db;
 }
 
-.quarto-title-block .quarto-title-meta-heading {
-  text-transform: uppercase;
-  letter-spacing: .05em;
+.panel-tabset h3 {
+  margin-top: 2rem;
+  font-size: 1.2rem;
 }
 
-/* Karty ze wskaźnikami */
+/* Wskaźniki: pasek liczb bez ramek i teł */
 .kpi-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  margin: 1rem 0 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  column-gap: 28px;
+  row-gap: 20px;
+  margin: 1.2rem 0 1.8rem;
 }
 
 .kpi {
-  background: #f8fafc;
-  border: 1px solid #e3e8ee;
-  border-left: 4px solid #2a9d8f;
-  border-radius: 10px;
-  padding: 12px 14px;
+  border-top: 3px solid #111827;
+  padding-top: 8px;
 }
 
 .kpi .l {
   font-size: .72rem;
+  font-weight: 600;
   color: #6b7280;
   text-transform: uppercase;
-  letter-spacing: .05em;
+  letter-spacing: .06em;
 }
 
 .kpi .v {
-  font-size: 1.7rem;
-  font-weight: 700;
+  font-size: 2rem;
+  font-weight: 600;
   line-height: 1.15;
-  margin-top: 2px;
+  margin-top: 4px;
+  color: #111827;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi .v small {
+  font-size: .85rem;
+  font-weight: 500;
+  color: #6b7280;
+  margin-left: 2px;
 }
 
 .kpi .d {
-  font-size: .78rem;
+  font-size: .8rem;
   margin-top: 4px;
   color: #6b7280;
+  line-height: 1.35;
 }
 
-.kpi .d.good { color: #15803d; }
-.kpi .d.bad  { color: #b91c1c; }
+.kpi .d .n { font-weight: 600; }
+.kpi .d.good .n { color: #166534; }
+.kpi .d.bad .n  { color: #b91c1c; }
 
-/* Tabele */
+/* Tabele w stylu raportowym: tylko poziome linie */
 table {
+  width: 100%;
+  border-collapse: collapse;
   font-size: .92rem;
+  font-variant-numeric: tabular-nums;
 }
 
 table thead th {
-  background: #f1f5f9;
+  background: none;
+  color: #111827;
+  font-weight: 600;
+  border-top: 2px solid #111827;
+  border-bottom: 1px solid #111827;
+  padding: .45rem .6rem;
 }
 
-/* Wykresy: lekka ramka i odstęp */
-.plotly-graph-div, .js-plotly-plot {
-  margin: .5rem 0 1.5rem;
+table tbody td {
+  border: none;
+  border-bottom: 1px solid #e5e7eb;
+  padding: .45rem .6rem;
 }
 
-/* Stopka ze źródłami */
+table tbody tr:last-child td {
+  border-bottom: 2px solid #111827;
+}
+
+/* Zakładki */
+.panel-tabset > .nav-tabs {
+  border-bottom: 1px solid #d1d5db;
+  margin-bottom: 1rem;
+}
+
+.panel-tabset > .nav-tabs .nav-link {
+  font-weight: 600;
+  color: #6b7280;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: .5rem 1rem;
+}
+
+.panel-tabset > .nav-tabs .nav-link.active {
+  color: #111827;
+  background: none;
+  border-bottom: 2px solid #111827;
+}
+
+/* Stopka */
 hr + p em {
   font-size: .85rem;
   color: #6b7280;
 }
 
 @media (max-width: 576px) {
-  .kpi .v { font-size: 1.4rem; }
-}
-
-/* Zakładki */
-.panel-tabset > .nav-tabs {
-  border-bottom: 2px solid #e5e7eb;
-  margin-bottom: 1rem;
-}
-
-.panel-tabset > .nav-tabs .nav-link {
-  font-weight: 600;
-  color: #4b5563;
-}
-
-.panel-tabset > .nav-tabs .nav-link.active {
-  color: #15803d;
-  border-bottom: 3px solid #15803d;
-}
-
-.panel-tabset h3 {
-  margin-top: 1.8rem;
-  font-size: 1.25rem;
+  .kpi .v { font-size: 1.6rem; }
 }
