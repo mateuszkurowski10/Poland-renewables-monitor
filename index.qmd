@@ -99,7 +99,7 @@ def pobierz_cene(bzn, start, end):
         "price_eur_mwh": pd.to_numeric(pd.Series(res["price"]), errors="coerce"),
     }).dropna(subset=["price_eur_mwh"])
     d = d.set_index("timestamp").resample("1h").mean().dropna().reset_index()
-    return d, res.get("unit", "EUR/MWh")
+    return d, res.get("unit", "EUR/MWh").replace(" / ", "/")
 
 # 1. Zakres dat: ostatnie 14 pełnych dni (bieżący tydzień + poprzedni do porównania)
 end_dt = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
@@ -256,12 +256,14 @@ def kolor_karty(etykieta):
 def karta(etykieta, wartosc, delta=None, dobrze_gdy_rosnie=None):
     klasa, tekst = "", ""
     kolor = kolor_karty(etykieta)
-    stil = f' style="border-left-color:{kolor}"' if kolor else ""
-    if delta is not None:
-        tekst = delta[0]
-        if dobrze_gdy_rosnie is not None and delta[1] != 0:
-            klasa = " good" if (delta[1] > 0) == dobrze_gdy_rosnie else " bad"
-        tekst += " vs poprzedni tydzień"
+    stil = f' style="border-top-color:{kolor}"' if kolor else ""
+    if delta is not None and delta[0]:
+        if dobrze_gdy_rosnie is None:
+            tekst = f'<span class="s">{delta[0]}</span>'          # zwykła notatka (np. data rekordu)
+        else:
+            if delta[1] != 0:
+                klasa = " good" if (delta[1] > 0) == dobrze_gdy_rosnie else " bad"
+            tekst = f'<span class="n">{delta[0]}</span> <span class="s">vs poprzedni tydzień</span>'
     return (f'<div class="kpi"{stil}><div class="l">{etykieta}</div><div class="v">{wartosc}</div>'
             f'<div class="d{klasa}">{tekst}</div></div>')
 
