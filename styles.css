@@ -98,24 +98,76 @@ table tbody tr:last-child td {
   border-bottom: 2px solid #111827;
 }
 
-/* Zakładki */
+/* Zakładki: wyraźny pasek nawigacji na całą szerokość */
 .panel-tabset > .nav-tabs {
-  border-bottom: 1px solid #d1d5db;
-  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 3px solid #111827;
+  margin: 1.2rem 0 0;
+}
+
+.panel-tabset > .nav-tabs .nav-item {
+  flex: 1 1 0;
+  min-width: 150px;
 }
 
 .panel-tabset > .nav-tabs .nav-link {
+  width: 100%;
+  text-align: center;
+  font-size: 1.05rem;
   font-weight: 600;
-  color: #6b7280;
-  border: none;
-  border-bottom: 2px solid transparent;
-  padding: .5rem 1rem;
+  color: #374151;
+  background: #eef0f3;
+  border: 1px solid #d1d5db;
+  border-bottom: none;
+  border-radius: 0;
+  padding: .8rem 1rem;
+}
+
+.panel-tabset > .nav-tabs .nav-link:hover {
+  background: #e2e5ea;
+  color: #111827;
 }
 
 .panel-tabset > .nav-tabs .nav-link.active {
+  color: #ffffff;
+  background: #111827;
+  border-color: #111827;
+}
+
+.panel-tabset > .tab-content {
+  border: none;
+  padding: .5rem 0 0;
+}
+
+/* Słowniczek */
+details.slowniczek {
+  margin: 1rem 0 0;
+  border-top: 1px solid #d1d5db;
+  border-bottom: 1px solid #d1d5db;
+  padding: .6rem 0;
+}
+
+details.slowniczek summary {
+  cursor: pointer;
+  font-weight: 600;
   color: #111827;
-  background: none;
-  border-bottom: 2px solid #111827;
+}
+
+details.slowniczek dl {
+  margin: .8rem 0 .2rem;
+}
+
+details.slowniczek dt {
+  font-weight: 600;
+  margin-top: .6rem;
+}
+
+details.slowniczek dd {
+  margin: .1rem 0 0;
+  color: #374151;
+  font-size: .92rem;
 }
 
 /* Stopka */
