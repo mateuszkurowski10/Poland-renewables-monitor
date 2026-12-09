@@ -42,6 +42,16 @@ EMISJE = {
     "Hydro water reservoir": 24,
 }
 
+# Jedna paleta kolorów w całym raporcie: ten sam kolor zawsze oznacza to samo.
+KOLORY = {
+    "Węgiel kamienny": "#4b5563", "Węgiel brunatny": "#92623a", "Gaz": "#e08a3c",
+    "Wiatr": "#0d9488", "Fotowoltaika": "#f2c14e", "Biomasa": "#84cc16",
+    "Woda": "#3b82f6", "Inne OZE": "#a78bfa",
+}
+COL_OZE = "#15803d"      # udział OZE ogółem
+COL_CENA = "#111827"     # cena RDN
+COL_EMISJE = "#7c3aed"   # emisje CO2
+
 # 0. Pobieranie z ponawianiem i walidacją odpowiedzi.
 # Przy błędzie build się zatrzymuje z czytelnym komunikatem, więc w GitHub Pages
 # zostaje ostatni poprawny raport zamiast strony z niepełnymi danymi.
@@ -229,14 +239,30 @@ h_cena_max = int(profil.loc[profil["cena"].idxmax(), "hour"])
 h_cena_min = int(profil.loc[profil["cena"].idxmin(), "hour"])
 
 # Karty wskaźników (HTML)
+def kolor_karty(etykieta):
+    e = etykieta.lower()
+    if "emisyj" in e or "najczystsza" in e or "najbrudniejsza" in e:
+        return COL_EMISJE
+    if "oze" in e:
+        return COL_OZE
+    if "wiatr" in e:
+        return KOLORY["Wiatr"]
+    if "fotowolt" in e:
+        return KOLORY["Fotowoltaika"]
+    if "cen" in e:
+        return COL_CENA
+    return None
+
 def karta(etykieta, wartosc, delta=None, dobrze_gdy_rosnie=None):
     klasa, tekst = "", ""
+    kolor = kolor_karty(etykieta)
+    stil = f' style="border-left-color:{kolor}"' if kolor else ""
     if delta is not None:
         tekst = delta[0]
         if dobrze_gdy_rosnie is not None and delta[1] != 0:
             klasa = " good" if (delta[1] > 0) == dobrze_gdy_rosnie else " bad"
         tekst += " vs poprzedni tydzień"
-    return (f'<div class="kpi"><div class="l">{etykieta}</div><div class="v">{wartosc}</div>'
+    return (f'<div class="kpi"{stil}><div class="l">{etykieta}</div><div class="v">{wartosc}</div>'
             f'<div class="d{klasa}">{tekst}</div></div>')
 
 def wiersz_kart(*karty):
@@ -272,7 +298,15 @@ Przez ostatnie 7 dni odnawialne źródła pokryły średnio **`{python} f"{avg_o
 Markdown(tabela)
 ```
 
-## Skąd brał się prąd i ile kosztował
+## Szczegóły
+
+Dalsza część raportu jest podzielona na zakładki: miks i OZE, ceny, pogoda, emisje oraz kontekst (sąsiedzi i trendy).
+
+::: {.panel-tabset}
+
+## Miks i OZE
+
+### Skąd brał się prąd i ile kosztował
 
 Poniższy wykres pokazuje godzinową produkcję z głównych źródeł (lewa oś) zestawioną z cenami giełdowymi (czarna przerywana linia, prawa oś).
 
@@ -285,26 +319,18 @@ nazwy_zrodel = {
     "Solar": "Fotowoltaika",
     "Biomass": "Biomasa"
 }
-kolory_zrodel = {
-    "Fossil hard coal": "#4b5563",
-    "Fossil brown coal/lignite": "#92623a",
-    "Fossil gas": "#e08a3c",
-    "Wind onshore": "#2a9d8f",
-    "Solar": "#f2c14e",
-    "Biomass": "#6a994e"
-}
 
 fig_mix = go.Figure()
 for col_en, col_pl in nazwy_zrodel.items():
     if col_en in df.columns:
         fig_mix.add_trace(go.Scatter(
             x=df["timestamp_pl"], y=df[col_en], name=col_pl,
-            stackgroup="one", mode="none", fillcolor=kolory_zrodel[col_en]
+            stackgroup="one", mode="none", fillcolor=KOLORY[col_pl]
         ))
 
 fig_mix.add_trace(go.Scatter(
     x=df["timestamp_pl"], y=df["price_eur_mwh"], name=f"Cena RDN ({price_unit})",
-    yaxis="y2", line=dict(color="black", width=2, dash="dot")
+    yaxis="y2", line=dict(color=COL_CENA, width=2, dash="dot")
 ))
 
 fig_mix.update_layout(
@@ -319,25 +345,61 @@ fig_mix.update_layout(
 fig_mix.show()
 ```
 
-## Struktura OZE
+### Struktura OZE
 
-Poniżej średnia dobowa moc z poszczególnych odnawialnych źródeł. Pokazuje, które z nich dominowały w danym dniu: wiatr zależy od frontów pogodowych, fotowoltaika od długości dnia i zachmurzenia.
+Podział odnawialnej produkcji w ostatnim tygodniu na źródła. Kolory są takie same na wszystkich wykresach raportu.
 
 ```{python}
 try:
-    d_dni = df.copy()
-    d_dni["dzien"] = d_dni["timestamp_pl"].dt.strftime("%d.%m")
-    dzienne = d_dni.groupby("dzien", sort=False)[oze_cols].mean()
-    fig_oze = go.Figure()
+    def grupa_oze(c):
+        l = c.lower()
+        return ("Wiatr" if l.startswith("wind") else "Fotowoltaika" if l.startswith("solar")
+                else "Biomasa" if l.startswith("biomass") else "Woda" if l.startswith("hydro") else "Inne OZE")
+
+    grupy = {}
     for c in oze_cols:
-        fig_oze.add_trace(go.Bar(x=dzienne.index, y=dzienne[c], name=c))
-    fig_oze.update_layout(
-        barmode="stack", title="Średnia moc dobowa z OZE według źródeł [MW]",
-        yaxis_title="MW", xaxis_title="Dzień",
-        legend=dict(orientation="h", yanchor="top", y=-0.2, xanchor="center", x=0.5),
-        margin=dict(t=60, b=120)
+        grupy.setdefault(grupa_oze(c), []).append(c)
+    kolejnosc = [g for g in KOLORY if g in grupy]
+    df_g = pd.DataFrame({g: df[grupy[g]].sum(axis=1) for g in kolejnosc})
+    df_g["timestamp_pl"] = df["timestamp_pl"]
+
+    # a) udział źródeł w produkcji z OZE (GWh w tygodniu)
+    gwh = df_g[kolejnosc].sum() / 1000
+    udzial = (gwh / gwh.sum() * 100).sort_values(ascending=False)
+    fig_udz = go.Figure(go.Bar(
+        x=udzial.values, y=udzial.index, orientation="h",
+        marker_color=[KOLORY[g] for g in udzial.index],
+        text=[f"{u:.0f}% ({gwh[g]:.1f} GWh)" for g, u in udzial.items()],
+        textposition="outside", cliponaxis=False,
+    ))
+    fig_udz.update_layout(
+        title="Z czego pochodzi energia odnawialna (ostatnie 7 dni)",
+        xaxis=dict(title="Udział w produkcji z OZE [%]", range=[0, max(udzial.values) * 1.3]),
+        yaxis=dict(autorange="reversed"), height=300, margin=dict(t=60, r=40),
     )
-    fig_oze.show()
+    fig_udz.show()
+
+    # b) moc z OZE godzina po godzinie
+    fig_area = go.Figure()
+    for g in kolejnosc:
+        fig_area.add_trace(go.Scatter(
+            x=df_g["timestamp_pl"], y=df_g[g], name=g, stackgroup="one",
+            mode="lines", line=dict(width=0.5, color=KOLORY[g]), fillcolor=KOLORY[g],
+        ))
+    fig_area.update_layout(
+        title="Moc z OZE godzina po godzinie [MW]", yaxis_title="MW", xaxis_title="Data i godzina",
+        hovermode="x unified",
+        legend=dict(orientation="h", yanchor="top", y=-0.2, xanchor="center", x=0.5),
+        margin=dict(t=60, b=100),
+    )
+    fig_area.show()
+
+    glowne = udzial.index[0]
+    display(Markdown(
+        f"Najwięcej energii odnawialnej dał w tym tygodniu **{glowne.lower()}** "
+        f"(**{udzial.iloc[0]:.0f}%** produkcji z OZE). Fotowoltaika wyraźnie pracuje w rytmie dnia, "
+        "a wiatr zależy od frontów pogodowych i potrafi dawać moc także nocą."
+    ))
 except Exception as e:
     display(Markdown(f"*Wykres pominięty: {e}*"))
 ```
@@ -395,7 +457,9 @@ except Exception:
 wiersz_kart(*karty) if karty else Markdown("*Brak danych do wyliczenia wskaźników.*")
 ```
 
-## Typowa doba
+## Ceny
+
+### Typowa doba
 
 Wykres pokazuje średni udział OZE i średnią cenę dla każdej godziny doby (czas polski) z ostatnich 7 dni. W tym tygodniu udział OZE był przeciętnie najwyższy około godziny **`{python} f"{h_oze_max}:00"`**, najwyższe ceny pojawiały się około **`{python} f"{h_cena_max}:00"`**, a najniższe około **`{python} f"{h_cena_min}:00"`**. Taki profil tłumaczy, dlaczego surowa korelacja z poprzedniej sekcji miesza wpływ OZE z wpływem pory dnia.
 
@@ -403,11 +467,11 @@ Wykres pokazuje średni udział OZE i średnią cenę dla każdej godziny doby (
 fig_profil = go.Figure()
 fig_profil.add_trace(go.Scatter(
     x=profil["hour"], y=profil["oze"], name="Średni udział OZE [%]",
-    mode="lines+markers", line=dict(width=3)
+    mode="lines+markers", line=dict(width=3, color=COL_OZE)
 ))
 fig_profil.add_trace(go.Scatter(
     x=profil["hour"], y=profil["cena"], name=f"Średnia cena RDN ({price_unit})",
-    yaxis="y2", mode="lines+markers", line=dict(color="black", width=2, dash="dot")
+    yaxis="y2", mode="lines+markers", line=dict(color=COL_CENA, width=2, dash="dot")
 ))
 fig_profil.update_layout(
     title="Średni profil dobowy: udział OZE i cena",
@@ -421,7 +485,7 @@ fig_profil.update_layout(
 fig_profil.show()
 ```
 
-## Ceny ujemne i bliskie zera
+### Ceny ujemne i bliskie zera
 
 ```{python}
 try:
@@ -453,7 +517,7 @@ except Exception:
     pass
 ```
 
-## Jak udział OZE i wiatr zbijają ceny
+### Cena a udział OZE i wiatr
 
 Każdy punkt na wykresie to jedna godzina z ostatnich 7 dni. Przy wyższym udziale OZE (oś pozioma) i silniejszym wietrze na Pomorzu (kolor punktów) ceny zwykle są niższe, ale rozrzut jest duży: przy tym samym udziale OZE stawki potrafią się mocno różnić. Linia to prosta regresji (OLS) dla wszystkich godzin.
 
@@ -466,7 +530,7 @@ fig_scatter = px.scatter(
         "wind_speed_100m_kmh": "Wiatr na 100 m [km/h]"
     },
     title="Zależność ceny prądu od udziału OZE i wietrzności na Pomorzu",
-    opacity=0.8, trendline="ols", trendline_color_override="black"
+    color_continuous_scale="Teal", opacity=0.8, trendline="ols", trendline_color_override="black"
 )
 fig_scatter.show()
 ```
@@ -518,7 +582,66 @@ except Exception as e:
     display(Markdown(f"*Tabela pominięta: {e}*"))
 ```
 
-## Wypieranie paliw kopalnych
+## Pogoda
+
+### Pogoda a produkcja
+
+Czy średni wiatr z 6 miast i nasłonecznienie dobrze tłumaczą produkcję z wiatru i fotowoltaiki? To jednocześnie sprawdzian jakości użytych danych pogodowych.
+
+```{python}
+try:
+    for x, y, tytul, xl, yl, kol in [
+        ("wind_mean_kmh", "Wind_MW", "Wiatr: prędkość a produkcja", "Średni wiatr na 100 m [km/h]", "Produkcja z wiatru [MW]", KOLORY["Wiatr"]),
+        ("solar_mean_wm2", "Solar_MW", "Fotowoltaika: nasłonecznienie a produkcja", "Średnie promieniowanie [W/m²]", "Produkcja z fotowoltaiki [MW]", KOLORY["Fotowoltaika"]),
+    ]:
+        d_w = df.dropna(subset=[x, y])
+        fig_w = px.scatter(d_w, x=x, y=y, labels={x: xl, y: yl}, title=tytul, opacity=0.7,
+                           color_discrete_sequence=[kol], trendline="ols", trendline_color_override="black")
+        r2 = px.get_trendline_results(fig_w).iloc[0]["px_fit_results"].rsquared
+        fig_w.update_layout(title=f"{tytul} (R² = {r2:.2f})")
+        fig_w.show()
+except Exception as e:
+    display(Markdown(f"*Wykresy pominięte: {e}*"))
+```
+
+### Prognoza pogody na kolejne dni
+
+```{python}
+try:
+    if len(df_forecast) < 24:
+        raise ValueError("brak prognozy")
+    f_w, c_w = df_forecast["wind_mean_kmh"].mean(), df["wind_mean_kmh"].mean()
+    f_s, c_s = df_forecast["solar_mean_wm2"].mean(), df["solar_mean_wm2"].mean()
+    zm_w, zm_s = (f_w / c_w - 1) * 100, (f_s / c_s - 1) * 100
+    display(Markdown(
+        f"Prognozowana średnia prędkość wiatru na 100 m w najbliższych 7 dniach to **{f_w:.1f} km/h**, "
+        f"czyli **{zm_w:+.0f}%** względem minionego tygodnia ({c_w:.1f} km/h). "
+        f"Średnie nasłonecznienie: **{f_s:.0f} W/m²** ({zm_s:+.0f}%). "
+        "Silniejszy wiatr zwykle oznacza wyższy udział OZE, a z nim niższe ceny, ale to tylko ogólna tendencja, "
+        "a nie prognoza cen."
+    ))
+    fig_fc = go.Figure()
+    fig_fc.add_trace(go.Scatter(x=df_forecast["timestamp_pl"], y=df_forecast["wind_mean_kmh"],
+                                name="Wiatr 100 m [km/h] (średnia z 6 miast)", line=dict(color=KOLORY["Wiatr"], width=2)))
+    fig_fc.add_trace(go.Scatter(x=df_forecast["timestamp_pl"], y=df_forecast["solar_mean_wm2"],
+                                name="Promieniowanie [W/m²]", yaxis="y2", fill="tozeroy",
+                                line=dict(color=KOLORY["Fotowoltaika"], width=1), opacity=0.6))
+    fig_fc.update_layout(
+        title="Prognoza wiatru i nasłonecznienia na kolejne 7 dni",
+        yaxis=dict(title="Wiatr [km/h]"),
+        yaxis2=dict(title="Promieniowanie [W/m²]", overlaying="y", side="right"),
+        hovermode="x unified",
+        legend=dict(orientation="h", yanchor="top", y=-0.2, xanchor="center", x=0.5),
+        margin=dict(t=60, b=120)
+    )
+    fig_fc.show()
+except Exception as e:
+    display(Markdown(f"*Prognoza pominięta: {e}*"))
+```
+
+## Wypieranie i emisje
+
+### Wypieranie paliw kopalnych
 
 Gdy rośnie produkcja z wiatru i słońca, spada produkcja z węgla i gazu. Poniższy wykres i szacunek pokazują, o ile.
 
@@ -546,62 +669,7 @@ except Exception as e:
     display(Markdown(f"*Sekcja pominięta: {e}*"))
 ```
 
-## Pogoda a produkcja
-
-Czy średni wiatr z 6 miast i nasłonecznienie dobrze tłumaczą produkcję z wiatru i fotowoltaiki? To jednocześnie sprawdzian jakości użytych danych pogodowych.
-
-```{python}
-try:
-    for x, y, tytul, xl, yl in [
-        ("wind_mean_kmh", "Wind_MW", "Wiatr: prędkość a produkcja", "Średni wiatr na 100 m [km/h]", "Produkcja z wiatru [MW]"),
-        ("solar_mean_wm2", "Solar_MW", "Fotowoltaika: nasłonecznienie a produkcja", "Średnie promieniowanie [W/m²]", "Produkcja z fotowoltaiki [MW]"),
-    ]:
-        d_w = df.dropna(subset=[x, y])
-        fig_w = px.scatter(d_w, x=x, y=y, labels={x: xl, y: yl}, title=tytul, opacity=0.7,
-                           trendline="ols", trendline_color_override="black")
-        r2 = px.get_trendline_results(fig_w).iloc[0]["px_fit_results"].rsquared
-        fig_w.update_layout(title=f"{tytul} (R² = {r2:.2f})")
-        fig_w.show()
-except Exception as e:
-    display(Markdown(f"*Wykresy pominięte: {e}*"))
-```
-
-### Prognoza pogody na kolejne dni
-
-```{python}
-try:
-    if len(df_forecast) < 24:
-        raise ValueError("brak prognozy")
-    f_w, c_w = df_forecast["wind_mean_kmh"].mean(), df["wind_mean_kmh"].mean()
-    f_s, c_s = df_forecast["solar_mean_wm2"].mean(), df["solar_mean_wm2"].mean()
-    zm_w, zm_s = (f_w / c_w - 1) * 100, (f_s / c_s - 1) * 100
-    display(Markdown(
-        f"Prognozowana średnia prędkość wiatru na 100 m w najbliższych 7 dniach to **{f_w:.1f} km/h**, "
-        f"czyli **{zm_w:+.0f}%** względem minionego tygodnia ({c_w:.1f} km/h). "
-        f"Średnie nasłonecznienie: **{f_s:.0f} W/m²** ({zm_s:+.0f}%). "
-        "Silniejszy wiatr zwykle oznacza wyższy udział OZE, a z nim niższe ceny, ale to tylko ogólna tendencja, "
-        "a nie prognoza cen."
-    ))
-    fig_fc = go.Figure()
-    fig_fc.add_trace(go.Scatter(x=df_forecast["timestamp_pl"], y=df_forecast["wind_mean_kmh"],
-                                name="Wiatr 100 m [km/h] (średnia z 6 miast)", line=dict(color="#2a9d8f", width=2)))
-    fig_fc.add_trace(go.Scatter(x=df_forecast["timestamp_pl"], y=df_forecast["solar_mean_wm2"],
-                                name="Promieniowanie [W/m²]", yaxis="y2", fill="tozeroy",
-                                line=dict(color="#f2c14e", width=1), opacity=0.6))
-    fig_fc.update_layout(
-        title="Prognoza wiatru i nasłonecznienia na kolejne 7 dni",
-        yaxis=dict(title="Wiatr [km/h]"),
-        yaxis2=dict(title="Promieniowanie [W/m²]", overlaying="y", side="right"),
-        hovermode="x unified",
-        legend=dict(orientation="h", yanchor="top", y=-0.2, xanchor="center", x=0.5),
-        margin=dict(t=60, b=120)
-    )
-    fig_fc.show()
-except Exception as e:
-    display(Markdown(f"*Prognoza pominięta: {e}*"))
-```
-
-## Emisje CO₂ z produkcji prądu
+### Emisje CO₂ z produkcji prądu
 
 Orientacyjna intensywność emisyjna miksu (g CO₂-eq na kWh) policzona ze współczynników cyklu życia z raportu IPCC AR5 dla każdego źródła. To szacunek, nie oficjalny wskaźnik: dla węgla brunatnego przyjęto tę samą wartość co dla kamiennego, więc rzeczywiste emisje są nieco wyższe, a źródła bez współczynnika (m.in. olej, odpady, elektrownie szczytowo-pompowe) pominięto.
 
@@ -619,13 +687,15 @@ try:
     fig_co2 = px.line(df, x="timestamp_pl", y="CO2_g_kwh",
                       labels={"timestamp_pl": "Data i godzina", "CO2_g_kwh": "g CO₂-eq/kWh"},
                       title="Intensywność emisyjna prądu w Polsce (orientacyjnie)")
-    fig_co2.update_traces(line=dict(color="#4b5563", width=2))
+    fig_co2.update_traces(line=dict(color=COL_EMISJE, width=2))
     fig_co2.show()
 except Exception as e:
     display(Markdown(f"*Sekcja pominięta: {e}*"))
 ```
 
-## Polska na tle sąsiadów
+## Kontekst
+
+### Polska na tle sąsiadów
 
 Udział OZE i średnia cena RDN w ostatnich 7 dniach dla Polski, Niemiec, Danii i Czech (strefy cenowe: DE-LU, DK1, CZ). Udział OZE liczony tą samą metodą dla wszystkich krajów.
 
@@ -650,15 +720,15 @@ try:
         raise ValueError("nie udało się pobrać danych dla sąsiadów")
     dk = pd.DataFrame(wiersze_k, columns=["Kraj", "udzial", "cena"])
     fig_k = make_subplots(rows=1, cols=2, subplot_titles=("Średni udział OZE [%]", f"Średnia cena RDN [{price_unit}]"))
-    fig_k.add_trace(go.Bar(x=dk["Kraj"], y=dk["udzial"], marker_color="#2a9d8f", showlegend=False), row=1, col=1)
-    fig_k.add_trace(go.Bar(x=dk["Kraj"], y=dk["cena"], marker_color="#4b5563", showlegend=False), row=1, col=2)
+    fig_k.add_trace(go.Bar(x=dk["Kraj"], y=dk["udzial"], marker_color=COL_OZE, showlegend=False), row=1, col=1)
+    fig_k.add_trace(go.Bar(x=dk["Kraj"], y=dk["cena"], marker_color=COL_CENA, showlegend=False), row=1, col=2)
     fig_k.update_layout(title="Porównanie z sąsiadami", margin=dict(t=80))
     fig_k.show()
 except Exception as e:
     display(Markdown(f"*Porównanie pominięte: {e}*"))
 ```
 
-## Trendy z archiwum
+### Trendy z archiwum
 
 Przy każdym uruchomieniu raportu do pliku `data/archiwum.csv` trafia jedno podsumowanie (jeden wiersz na dzień). Im dłużej działa projekt, tym więcej punktów mają poniższe wykresy.
 
@@ -690,9 +760,9 @@ try:
     else:
         fig_t = make_subplots(specs=[[{"secondary_y": True}]])
         fig_t.add_trace(go.Scatter(x=arch["data"], y=arch["avg_oze_pct"], name="Średni udział OZE [%]",
-                                   mode="lines+markers", line=dict(color="#2a9d8f", width=3)), secondary_y=False)
+                                   mode="lines+markers", line=dict(color=COL_OZE, width=3)), secondary_y=False)
         fig_t.add_trace(go.Scatter(x=arch["data"], y=arch["avg_price"], name=f"Średnia cena [{price_unit}]",
-                                   mode="lines+markers", line=dict(color="black", dash="dot")), secondary_y=True)
+                                   mode="lines+markers", line=dict(color=COL_CENA, dash="dot")), secondary_y=True)
         fig_t.update_layout(title="Trend: udział OZE i cena w kolejnych uruchomieniach",
                             legend=dict(orientation="h", yanchor="top", y=-0.2, xanchor="center", x=0.5),
                             margin=dict(t=60, b=100))
@@ -701,6 +771,19 @@ try:
         fig_t.show()
 except Exception as e:
     display(Markdown(f"*Archiwum pominięte: {e}*"))
+```
+
+:::
+
+```{=html}
+<script>
+// Wykresy Plotly w ukrytych zakładkach trzeba przeliczyć po ich otwarciu
+document.addEventListener("shown.bs.tab", function () {
+  document.querySelectorAll(".js-plotly-plot").forEach(function (el) {
+    if (window.Plotly) { Plotly.Plots.resize(el); }
+  });
+});
+</script>
 ```
 
 ---
