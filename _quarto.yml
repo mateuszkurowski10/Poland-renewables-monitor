@@ -12,10 +12,7 @@ format:
   html:
     theme: cosmo
     css: styles.css
-    toc: true
-    toc-title: "Na stronie"
-    toc-depth: 3
+    toc: false
     code-fold: true
     grid:
-      body-width: 960px
-      margin-width: 220px
+      body-width: 1000px
