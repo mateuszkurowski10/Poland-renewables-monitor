@@ -78,3 +78,24 @@ hr + p em {
 @media (max-width: 576px) {
   .kpi .v { font-size: 1.4rem; }
 }
+
+/* Zakładki */
+.panel-tabset > .nav-tabs {
+  border-bottom: 2px solid #e5e7eb;
+  margin-bottom: 1rem;
+}
+
+.panel-tabset > .nav-tabs .nav-link {
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.panel-tabset > .nav-tabs .nav-link.active {
+  color: #15803d;
+  border-bottom: 3px solid #15803d;
+}
+
+.panel-tabset h3 {
+  margin-top: 1.8rem;
+  font-size: 1.25rem;
+}
