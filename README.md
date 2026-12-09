@@ -8,7 +8,7 @@ Projekt powstał, żeby na bieżąco śledzić, jak pogoda i generacja z wiatru 
 
 ## Co sprawdza raport
 
-Kiedy w Polsce mocno wieje albo świeci słońce, tania energia z OZE wypiera z systemu drogie elektrownie węglowe i gazowe (tzw. efekt *merit order*), co zbija ceny na Rynku Dnia Następnego. Raport zbiera dane z ostatnich 7 dni (oraz z 7 dni wcześniej, do porównania) i pokazuje:
+Kiedy w Polsce mocno wieje albo świeci słońce, tania energia z OZE wypiera z systemu drogie elektrownie węglowe i gazowe (tzw. efekt *merit order*), co zbija ceny na Rynku Dnia Następnego. Raport zbiera dane z ostatnich 7 dni (oraz z 7 dni wcześniej, do porównania). U góry są kluczowe wskaźniki i porównanie z poprzednim tygodniem, a szczegóły są podzielone na zakładki: *Miks i OZE*, *Ceny*, *Pogoda*, *Wypieranie i emisje* oraz *Kontekst*. W całym raporcie ten sam kolor zawsze oznacza to samo źródło lub wielkość. Raport pokazuje:
 - kluczowe wskaźniki tygodnia (udział OZE, ceny RDN) ze zmianą względem poprzedniego tygodnia,
 - produkcję z poszczególnych źródeł na tle cen giełdowych oraz średnią dobową moc z każdego źródła OZE,
 - współczynnik wykorzystania mocy (*capacity factor*) wiatru i fotowoltaiki oraz rekordy tygodnia,
@@ -45,7 +45,7 @@ Workflow zapisuje gotową stronę w gałęzi `gh-pages`, z której działa GitHu
 ├── data/
 │   └── archiwum.csv        # Tygodniowe podsumowania (tworzone automatycznie)
 ├── _quarto.yml             # Ustawienia strony w Quarto (motyw, język, układ)
-├── styles.css              # Dodatkowe style: karty wskaźników, tabele, typografia
+├── styles.css              # Dodatkowe style: karty wskaźników, zakładki, tabele, typografia
 ├── index.qmd               # Główny skrypt: pobranie danych, obliczenia i wykresy
 └── requirements.txt        # Potrzebne biblioteki Pythona
 ```
