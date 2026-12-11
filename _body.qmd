@@ -1,0 +1,86 @@
+```{python}
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd() / "src"))
+from oze import report as R
+
+ctx = R.build(PERIOD)
+if ctx:
+    R.header()
+```
+
+## Najważniejsze wskaźniki
+
+```{python}
+if ctx:
+    R.kpi_cards()
+```
+
+## Najważniejsze wnioski
+
+```{python}
+if ctx:
+    R.insights_panel()
+```
+
+```{python}
+if ctx:
+    R.export_row()
+```
+
+::: {.panel-tabset}
+
+## Miks i OZE
+
+```{python}
+if ctx:
+    R.sec_mix()
+```
+
+## Ceny
+
+```{python}
+if ctx:
+    R.sec_prices()
+```
+
+## Statystyka
+
+```{python}
+if ctx:
+    R.sec_stats()
+```
+
+## Pogoda
+
+```{python}
+if ctx:
+    R.sec_weather()
+```
+
+## Emisje
+
+```{python}
+if ctx:
+    R.sec_emissions()
+```
+
+## Sąsiedzi
+
+```{python}
+if ctx:
+    R.sec_neighbors()
+```
+
+:::
+
+```{=html}
+<script>
+// Wykresy Plotly w ukrytych zakładkach trzeba przeliczyć po ich otwarciu
+document.addEventListener("shown.bs.tab", function () {
+  document.querySelectorAll(".js-plotly-plot").forEach(function (el) {
+    if (window.Plotly) { Plotly.Plots.resize(el); }
+  });
+});
+</script>
+```
