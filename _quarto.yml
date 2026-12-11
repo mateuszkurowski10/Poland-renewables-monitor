@@ -1,12 +1,39 @@
 project:
   type: website
   output-dir: _site
+  render:
+    - index.qmd
+    - 30-dni.qmd
+    - 90-dni.qmd
+    - 12-miesiecy.qmd
+    - jakosc-danych.qmd
+    - metodologia.qmd
+  resources:
+    - downloads/*.csv
 
 lang: pl
 
+execute:
+  echo: false
+  warning: false
+
 website:
-  title: "OZE i ceny prądu w Polsce"
+  title: "Monitor OZE"
   search: false
+  navbar:
+    left:
+      - href: index.qmd
+        text: "7 dni"
+      - href: 30-dni.qmd
+        text: "30 dni"
+      - href: 90-dni.qmd
+        text: "90 dni"
+      - href: 12-miesiecy.qmd
+        text: "12 miesięcy"
+      - href: jakosc-danych.qmd
+        text: "Jakość danych"
+      - href: metodologia.qmd
+        text: "Metodologia"
 
 format:
   html:
