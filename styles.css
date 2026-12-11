@@ -179,3 +179,70 @@ hr + p em {
 @media (max-width: 576px) {
   .kpi .v { font-size: 1.6rem; }
 }
+
+/* Przełącznik okresu, informacja o okresie */
+.period-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: .6rem 0 .4rem;
+}
+.period-switch span { font-weight: 600; color: #374151; margin-right: 6px; }
+.period-switch a {
+  padding: .35rem .9rem;
+  border: 1px solid #d1d5db;
+  color: #374151;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .92rem;
+}
+.period-switch a:hover { background: #eef0f3; }
+.period-switch a.active { background: #111827; border-color: #111827; color: #fff; }
+.period-info { color: #4b5563; font-size: .9rem; margin: .4rem 0 1rem; }
+
+/* Komunikaty */
+.banner { padding: .65rem .9rem; margin: .6rem 0; font-size: .92rem; border-left: 4px solid #6b7280; background: #f3f4f6; }
+.banner.warn { border-left-color: #d97706; background: #fffbeb; }
+.banner.bad { border-left-color: #b91c1c; background: #fef2f2; }
+
+/* Panel wniosków */
+ul.insights { list-style: none; padding: 0; margin: .6rem 0 1rem; }
+ul.insights li { padding: .6rem .8rem; margin-bottom: .4rem; border-left: 4px solid #9ca3af; background: #f9fafb; }
+ul.insights li.good { border-left-color: #166534; }
+ul.insights li.bad { border-left-color: #b91c1c; }
+ul.insights .tag { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; margin-right: .5rem; }
+
+/* Eksport */
+.export-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 1rem 0 1.2rem; }
+.btn-export {
+  padding: .45rem .9rem; border: 1px solid #111827; color: #111827; font-weight: 600; font-size: .9rem; text-decoration: none;
+}
+.btn-export:hover { background: #111827; color: #fff; }
+.export-row .hint { color: #6b7280; font-size: .82rem; flex-basis: 100%; }
+
+/* Tabela statusów */
+.tbl-wrap { overflow-x: auto; }
+table.status td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.st { font-weight: 600; padding: .1rem .5rem; font-size: .8rem; }
+.st.ok { background: #dcfce7; color: #166534; }
+.st.partial { background: #fef3c7; color: #92400e; }
+.st.bad { background: #fee2e2; color: #991b1b; }
+
+/* Responsywność */
+.js-plotly-plot, .plotly-graph-div { max-width: 100%; }
+.panel-tabset { overflow-x: hidden; }
+.panel-tabset .tab-content table { display: block; overflow-x: auto; }
+@media (max-width: 576px) {
+  .period-switch a { padding: .3rem .6rem; }
+  .panel-tabset > .nav-tabs .nav-item { min-width: 45%; }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); column-gap: 14px; }
+}
+
+/* Druk / zapis do PDF: wszystkie zakładki widoczne */
+@media print {
+  .navbar, .period-switch, .export-row, .panel-tabset > .nav-tabs { display: none !important; }
+  .panel-tabset > .tab-content > .tab-pane { display: block !important; opacity: 1 !important; }
+  .js-plotly-plot .modebar { display: none !important; }
+  .kpi, ul.insights li, .js-plotly-plot { break-inside: avoid; }
+}
