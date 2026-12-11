@@ -1,8 +1,0 @@
-_site/
-.quarto/
-*_files/
-*.quarto_ipynb
-__pycache__/
-.pytest_cache/
-downloads/
-.ipynb_checkpoints/
