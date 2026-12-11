@@ -1,6 +1,8 @@
 requests
 pandas
+numpy
+scipy
 plotly
+statsmodels
 jupyter
 pyyaml
-statsmodels
