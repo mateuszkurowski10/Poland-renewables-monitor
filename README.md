@@ -1,60 +1,103 @@
 # Monitor OZE i cen energii w Polsce
 
-[![Aktualizacja Raportu](https://github.com/mateuszkurowski10/Poland-renewables-monitor/actions/workflows/update-report.yml/badge.svg)](https://github.com/mateuszkurowski10/Poland-renewables-monitor/actions/workflows/update-report.yml)
+Automatycznie aktualizowany dashboard analityczny: jak produkcja z wiatru, słońca i innych źródeł odnawialnych oraz pogoda wiążą się z cenami energii na polskim Rynku Dnia Następnego (RDN).
 
-Raport: [mateuszkurowski10.github.io/Poland-renewables-monitor](https://mateuszkurowski10.github.io/Poland-renewables-monitor/)
+**Dashboard:** [mateuszkurowski10.github.io/Poland-renewables-monitor](https://mateuszkurowski10.github.io/Poland-renewables-monitor/)
+(adres rozróżnia wielkość liter) · [![Aktualizacja Raportu](https://github.com/mateuszkurowski10/Poland-renewables-monitor/actions/workflows/update-report.yml/badge.svg)](https://github.com/mateuszkurowski10/Poland-renewables-monitor/actions/workflows/update-report.yml)
 
-Projekt powstał, żeby na bieżąco śledzić, jak pogoda i generacja z wiatru oraz słońca wpływają na ceny energii na polskiej giełdzie. Zamiast ręcznie pobierać dane co tydzień, spiąłem cały proces w prosty skrypt, który sam odświeża raport w każdy poniedziałek rano.
+## Najważniejsze funkcjonalności
 
-## Co sprawdza raport
+- **Cztery okresy analizy** (7 dni, 30 dni, 90 dni, 12 miesięcy) z porównaniem do bezpośrednio poprzedzającego okresu; dla 12 miesięcy dodatkowo zmiany miesiąc do miesiąca i sezonowość.
+- **Wskaźniki KPI i automatyczne wnioski** generowane z danych (udział OZE, cena RDN, zależność OZE–cena, zmiany w miksie).
+- **Miks energetyczny i struktura OZE** w jednej palecie kolorów, wskaźnik wykorzystania mocy (*Capacity Factor*).
+- **Ceny ujemne i niskie:** liczba godzin, najdłuższa seria, rozkład według godziny i dnia tygodnia, związek z fotowoltaiką i zapotrzebowaniem.
+- **Statystyka:** korelacje Pearsona i Spearmana, trzy modele regresji OLS z błędami HAC (R², skorygowane R², współczynniki, przedziały ufności), diagnostyka (VIF, Breusch-Godfrey, Ljung-Box, Breusch-Pagan, reszty) i stabilność współczynników w podokresach.
+- **Pogoda:** wiatr, promieniowanie i temperatura vs produkcja i zapotrzebowanie, prognoza na kolejne dni.
+- **Emisje CO₂** (szacunek orientacyjny) i wypieranie węgla i gazu przez wiatr i słońce.
+- **Porównanie z Niemcami, Danią i Czechami** (udział OZE, cena, różnica cen, struktura miksu).
+- **Jakość danych:** status każdego źródła, aktualność, kompletność archiwum i historia uruchomień.
+- **Eksport:** CSV z danymi godzinowymi wybranego okresu, PNG każdego wykresu (przycisk aparatu), PDF przez druk strony (z rozwiniętymi wszystkimi zakładkami).
 
-Kiedy w Polsce mocno wieje albo świeci słońce, tania energia z OZE wypiera z systemu drogie elektrownie węglowe i gazowe (tzw. efekt *merit order*), co zbija ceny na Rynku Dnia Następnego. Raport zbiera dane z ostatnich 7 dni (oraz z 7 dni wcześniej, do porównania). U góry są kluczowe wskaźniki i porównanie z poprzednim tygodniem, a szczegóły są podzielone na zakładki: *Miks i OZE*, *Ceny*, *Pogoda*, *Wypieranie i emisje* oraz *Kontekst*. W całym raporcie ten sam kolor zawsze oznacza to samo źródło lub wielkość. Raport pokazuje:
-- kluczowe wskaźniki tygodnia (udział OZE, ceny RDN) ze zmianą względem poprzedniego tygodnia,
-- produkcję z poszczególnych źródeł na tle cen giełdowych oraz średnią dobową moc z każdego źródła OZE,
-- współczynnik wykorzystania mocy (*capacity factor*) wiatru i fotowoltaiki oraz rekordy tygodnia,
-- średni profil dobowy udziału OZE i ceny,
-- godziny z ceną ujemną lub bliską zera,
-- zależność ceny od udziału OZE, od wiatru i od obciążenia rezydualnego (zapotrzebowanie minus wiatr i słońce), wraz z porównaniem prostych modeli regresji,
-- szacunek, o ile każde dodatkowe 1000 MW z wiatru i słońca zmniejsza produkcję z węgla i gazu,
-- zależność produkcji OZE od pogody (średnia z 6 lokalizacji) oraz prognozę wiatru i nasłonecznienia na kolejne 7 dni,
-- orientacyjną intensywność emisyjną miksu (g CO₂/kWh),
-- porównanie udziału OZE i cen z Niemcami, Danią i Czechami,
-- trendy z archiwum, które rośnie z każdym uruchomieniem raportu.
+## Technologie
 
-Korelacja nie dowodzi przyczynowości: na cenę wpływają też popyt, import i dostępność elektrowni, więc sam udział OZE nie tłumaczy wszystkiego. Przy oknie 7 dni wyniki statystyczne są orientacyjne. Emisje liczone są ze współczynników cyklu życia (IPCC AR5), więc to szacunek, a nie oficjalny wskaźnik.
+Python 3.11 · pandas · NumPy · SciPy · statsmodels (OLS, testy diagnostyczne) · Plotly · Quarto · HTML/CSS/JavaScript (układ strony, zakładki, druk) · GitHub Actions · GitHub Pages · pytest. Wykresy tworzy Plotly (Matplotlib nie jest używany).
 
-## Jak to działa
+## Źródła danych i API
 
-Całość opiera się na darmowych narzędziach i nie wymaga żadnych kluczy API:
+| Źródło | Dane | Uwagi |
+|---|---|---|
+| [Energy-Charts](https://api.energy-charts.info/) (Fraunhofer ISE) | produkcja według źródeł, zapotrzebowanie, ceny RDN, moc zainstalowana | limit: 2 zapytania/min (price: burst 2), obsługiwany przez token bucket i `Retry-After`; moc zainstalowana tylko rocznie (miesięczna wyłącznie dla Niemiec) |
+| [Open-Meteo](https://open-meteo.com/) | wiatr 100 m, promieniowanie, temperatura (6 lokalizacji) | archiwum reanalizy dla danych starszych niż ok. 10 dni, prognoza dla nowszych |
 
-1. **Pobieranie danych (Python + `requests`)** – skrypt pobiera z ostatnich 14 dni strukturę produkcji, ceny i moc zainstalowaną dla Polski (oraz miks i ceny sąsiadów) z otwartego API [Energy-Charts](https://api.energy-charts.info/), a dane pogodowe i prognozę z [Open-Meteo](https://open-meteo.com/) dla 6 lokalizacji (Słupsk, Szczecin, Poznań, Łódź, Kielce, Lublin; średnia ze wszystkich punktów, bez ważenia mocą instalacji). Zapytania są ponawiane (do 3 prób), a struktura odpowiedzi jest sprawdzana. Jeśli kluczowe źródło nie odpowie poprawnie, build przerywa się z komunikatem, więc na GitHub Pages zostaje ostatni poprawny raport. Sekcje dodatkowe (sąsiedzi, moc zainstalowana, prognoza) w razie błędu są pomijane, a reszta raportu się buduje.
-2. **Czyszczenie i łączenie (`pandas`)** – źródła mają różne interwały, więc skrypt sprowadza je do pełnych godzin, zmienia strefę czasową na polską, liczy udział OZE (względem sumy źródeł produkcji, bez zapotrzebowania i salda wymiany) i dzieli dane na bieżący oraz poprzedni tydzień.
-3. **Analiza (`statsmodels`)** – regresje OLS z odpornymi na autokorelację błędami standardowymi (HAC).
-4. **Archiwum** – każde uruchomienie dopisuje jedno podsumowanie do `data/archiwum.csv` (maksymalnie jeden wiersz na dzień), które workflow zapisuje w repozytorium.
-5. **Generowanie strony (Quarto + GitHub Actions)** – w każdy poniedziałek o 07:00 UTC GitHub renderuje `index.qmd` do strony HTML z wykresami `Plotly` i publikuje ją w gałęzi `gh-pages`, z której działa GitHub Pages.
+Licencja: dane Energy-Charts są na CC BY 4.0 z atrybucją do energy-charts.info, jednak **ceny z większości stref są udostępniane wyłącznie do użytku prywatnego i wewnętrznego**. Raport zapisuje pole `license` z API; dopóki nie potwierdzi ono otwartej licencji, ceny nie trafiają do eksportów CSV. Przed publiczną prezentacją cen sprawdź warunki licencji źródła.
 
-## Publikacja (GitHub Pages)
+## Przykładowe analizy
 
-Workflow zapisuje gotową stronę w gałęzi `gh-pages`, z której działa GitHub Pages (**Settings → Pages → Deploy from a branch → gh-pages / (root)**). Repozytorium musi być publiczne. Uwaga: adres strony rozróżnia wielkość liter, więc link musi wyglądać dokładnie tak jak nazwa repozytorium (`Poland-renewables-monitor`).
+- Zależność między udziałem OZE a ceną: korelacje, regresja i test, czy związek jest stabilny w czasie.
+- Wpływ zapotrzebowania na ceny RDN: porównanie modeli z samym OZE, samym popytem i obydwoma czynnikami.
+- Sezonowość produkcji z wiatru i fotowoltaiki oraz udziału węgla (strona 12 miesięcy).
+- Analiza cen ujemnych: kiedy występują i jak wiążą się z produkcją z fotowoltaiki.
+- Zależność produkcji OZE od pogody (z uwzględnieniem ograniczeń średniej z 6 miast).
+- Porównanie struktury miksu i cen w Polsce, Niemczech, Danii i Czechach.
 
-## Pliki w repozytorium
+Konkretne wyniki zmieniają się z każdą aktualizacją, dlatego pokazuje je dashboard, a nie to README.
+
+## Metodologia
+
+Szczegóły (definicje, wzory, testy) opisuje strona [Metodologia](https://mateuszkurowski10.github.io/Poland-renewables-monitor/metodologia.html). W skrócie:
+
+- dane godzinowe w UTC (jednoznaczne przy zmianie czasu), czas lokalny Europe/Warsaw liczony w analizie; brakujące godziny nie są uzupełniane,
+- udział OZE ważony energią, liczony względem sumy serii produkcji (bez zapotrzebowania, salda wymiany i udziałów procentowych z API),
+- *Capacity Factor* = produkcja / (moc zainstalowana × czas), bez założeń, gdy brak danych o mocy,
+- błędy standardowe regresji HAC (Newey-West, do 24 opóźnień).
+
+## Ograniczenia projektu
+
+- **Korelacja, nie przyczynowość.** Modele pomijają ceny paliw i uprawnień do emisji, import, remonty i ograniczenia sieciowe.
+- **Zależności czasowe** w danych godzinowych: bez korekty HAC testy byłyby zbyt optymistyczne; modele nie służą do prognoz.
+- **Krótkie szeregi:** archiwum zaczyna się od zera i rośnie z każdym uruchomieniem (do ok. 400 dni wstecz uzupełniane etapami z powodu limitu API). Wnioski sezonowe wymagają kilku pełnych miesięcy, porównania rok do roku co najmniej dwóch lat.
+- **Pogoda:** niewarzona średnia z 6 miast słabo odzwierciedla warunki przy farmach wiatrowych i fotowoltaicznych; brak wiarygodnych wag, więc ich nie zgadujemy.
+- **Moc zainstalowana** jest roczna, więc *Capacity Factor* jest oszacowaniem górnym.
+- **Emisje** to szacunek z współczynników cyklu życia (IPCC AR5), a nie emisje bezpośrednie ani oficjalne pomiary.
+- **Dostępność API:** gdy źródło jest niedostępne (np. brak danych dla Danii), raport pokazuje komunikat i korzysta z archiwum; stare dane nie są prezentowane jako aktualne.
+
+## Automatyzacja i GitHub Actions
+
+Workflow `.github/workflows/update-report.yml` uruchamia się codziennie o 06:00 UTC, przy każdym pushu na `main` oraz ręcznie:
+
+1. instalacja zależności i **testy automatyczne** (`pytest`),
+2. **aktualizacja archiwum** (`scripts/update_data.py`): okno przyrostowe z ostatnich 14 dni (korekty danych) oraz uzupełnianie luk historycznych w ramach budżetu zapytań. Błąd jednego API nie zatrzymuje kolejnych kroków (`continue-on-error`),
+3. renderowanie raportu (`quarto render`),
+4. zapis zaktualizowanego archiwum (`data/`) w repozytorium,
+5. publikacja w gałęzi `gh-pages`, z której działa GitHub Pages (**Settings → Pages → Deploy from a branch → gh-pages / root**).
+
+Przy pierwszym uruchomieniu uruchom workflow ręcznie z większym budżetem zapytań (np. 120), a historia (do ok. 400 dni) będzie uzupełniana przez kolejne dni.
+
+## Struktura repozytorium
 
 ```text
-├── .github/workflows/
-│   └── update-report.yml   # Harmonogram, renderowanie, zapis archiwum i publikacja
-├── data/
-│   └── archiwum.csv        # Tygodniowe podsumowania (tworzone automatycznie)
-├── _quarto.yml             # Ustawienia strony w Quarto (motyw, język, układ)
-├── styles.css              # Dodatkowe style: karty wskaźników, zakładki, tabele, typografia
-├── index.qmd               # Główny skrypt: pobranie danych, obliczenia i wykresy
-└── requirements.txt        # Potrzebne biblioteki Pythona
+├── .github/workflows/update-report.yml  # testy, aktualizacja archiwum, render, publikacja
+├── scripts/update_data.py               # pobieranie, scalanie bez duplikatów, statusy źródeł
+├── src/oze/
+│   ├── config.py                        # okresy, paleta kolorów, lokalizacje, współczynniki emisji
+│   ├── fetch.py                         # klient API: limit zapytań, ponawianie, walidacja
+│   ├── archive.py                       # archiwum godzinowe, luki, kompletność, statusy
+│   ├── analysis.py                      # KPI, korelacje, OLS, diagnostyka, CF, sezonowość
+│   └── report.py                        # sekcje raportu (wykresy, tabele, komunikaty)
+├── data/                                # archiwum: hourly_pl.csv, hourly_neighbors.csv, meta.json, runs.csv, installed_power_pl.csv
+├── tests/                               # testy jednostkowe i przepływu na danych syntetycznych
+├── index.qmd, 30-dni.qmd, 90-dni.qmd, 12-miesiecy.qmd   # strony okresów (wspólna treść: _body.qmd)
+├── jakosc-danych.qmd, metodologia.qmd
+├── _quarto.yml, styles.css
+└── requirements.txt, requirements-dev.txt
 ```
 
-## Uruchomienie lokalnie
+## Uruchomienie lokalne
 
 ```bash
-pip install -r requirements.txt
-quarto render index.qmd
+pip install -r requirements-dev.txt
+python -m pytest                                  # testy (dane syntetyczne, bez internetu)
+python scripts/update_data.py --max-requests 120  # buduje archiwum w data/ (limit API: 2 zapytania/min)
+quarto render                                     # wymaga Quarto >= 1.4; wynik w _site/
+quarto preview                                    # podgląd lokalny
 ```
-
-Wymagany jest [Quarto](https://quarto.org/) w wersji co najmniej 1.4 (raport używa wyrażeń `{python}` w tekście). Gotowa strona pojawi się w folderze `_site`.
