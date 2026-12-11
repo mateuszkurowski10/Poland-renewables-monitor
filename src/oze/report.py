@@ -215,5 +215,9 @@ def _card(label, value, delta_txt=None, delta_val=None, good_up=None, note=None)
         inner = f'<span class="n">{delta_txt}</span> <span class="s">vs poprzedni okres</span>'
     elif note:
         inner = f'<span class="s">{note}</span>'
-    return (f'<div class="kpi" style="border-top-color:{_kolor(label)}"><div class="l">{label}</div>'
-            f'<div class="v">{value}</div><div class="d{cls}">
+    return (
+        f'<div class="kpi" style="border-top-color:{_kolor(label)}">'
+        f'<div class="l">{label}</div>'
+        f'<div class="v">{value}</div>'
+        f'<div class="d{cls}">{inner}</div></div>'
+    )
