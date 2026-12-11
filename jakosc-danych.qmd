@@ -1,0 +1,15 @@
+---
+title: "Jakość i dostępność danych"
+subtitle: "Status źródeł, aktualność i kompletność archiwum"
+date: now
+date-format: "DD.MM.YYYY, HH:mm"
+---
+
+```{python}
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd() / "src"))
+from oze import report as R
+
+R.sec_quality()
+```

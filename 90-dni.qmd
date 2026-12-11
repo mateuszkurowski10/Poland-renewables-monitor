@@ -1,0 +1,12 @@
+---
+title: "OZE i ceny prądu w Polsce"
+subtitle: "Monitor rynku energii: ostatnie 90 dni"
+date: now
+date-format: "DD.MM.YYYY, HH:mm"
+---
+
+```{python}
+PERIOD = "90d"
+```
+
+{{< include _body.qmd >}}

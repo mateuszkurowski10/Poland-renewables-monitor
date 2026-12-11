@@ -1,0 +1,35 @@
+---
+title: "Metodologia i ograniczenia"
+subtitle: "Jak liczone są wskaźniki i czego nie wolno z nich wyczytać"
+---
+
+## Dane i okresy
+
+- **Produkcja, zapotrzebowanie, ceny RDN, moc zainstalowana:** [Energy-Charts](https://api.energy-charts.info/) (Fraunhofer ISE). Dane godzinowe (wartości 15-minutowe uśredniane do godzin), archiwizowane w repozytorium w UTC; czas lokalny (Europe/Warsaw, z przejściami na czas letni/zimowy) liczony jest dopiero w analizie.
+- **Pogoda:** [Open-Meteo](https://open-meteo.com/), 6 lokalizacji (Słupsk, Szczecin, Poznań, Łódź, Kielce, Lublin), średnia arytmetyczna. Dane starsze niż ok. 10 dni pochodzą z reanalizy (ERA5), nowsze z prognozy; w archiwum zapisano źródło dla każdej godziny.
+- **Okno analizy** to dokładnie 7, 30, 90 lub 365 dni (po 24 godziny), kończące się na ostatniej godzinie z kompletnymi danymi o produkcji. Porównanie dotyczy bezpośrednio poprzedzającego okna tej samej długości. Przy 12 miesiącach porównujemy miesiąc do miesiąca, bo archiwum nie obejmuje jeszcze dwóch lat.
+- **Brakujące dane nie są uzupełniane ani interpolowane.** Wiersze, w których dostępne jest mniej niż 60% serii produkcji, są traktowane jako niekompletne.
+
+## Definicje wskaźników
+
+- **Udział OZE** = produkcja z wiatru, słońca, wody (przepływowej i zbiornikowej), biomasy, geotermii i pozostałych źródeł odnawialnych / produkcja ogółem. Średnie okresowe są ważone energią (suma OZE / suma produkcji), a nie średnią z godzinowych odsetków. Zapotrzebowanie, saldo wymiany i udziały procentowe z API nie wchodzą do sumy.
+- **Cena RDN:** godzinowa cena Rynku Dnia Następnego dla strefy PL w EUR/MWh.
+- **Obciążenie rezydualne** = zapotrzebowanie − produkcja z wiatru i fotowoltaiki.
+- **Capacity Factor** = produkcja energii / (moc zainstalowana × czas). API udostępnia moc tylko rocznie, więc dla godzin roku *Y* używamy mocy z końca roku *Y−1*; wskaźnik jest zatem oszacowaniem górnym. Gdy brak takich danych, wskaźnik nie jest liczony.
+- **Intensywność emisyjna** = średnia ważona produkcją ze współczynników **cyklu życia** (mediany IPCC AR5, g CO₂-eq/kWh). To nie są emisje bezpośrednie ani oficjalne pomiary. Węgiel brunatny ma przyjętą wartość jak węgiel kamienny, więc jego emisje są zaniżone.
+
+## Metody statystyczne
+
+- **Korelacje:** Pearsona (liniowa) i Spearmana (monotoniczna, odporna na wartości odstające).
+- **Regresja OLS** ceny godzinowej na udział OZE i zapotrzebowanie (modele M1–M3), z błędami standardowymi HAC (Newey-West, do 24 opóźnień) odpornymi na autokorelację i heteroskedastyczność.
+- **Diagnostyka (model M3):** VIF, testy Breuscha-Godfreya i Ljunga-Boxa (autokorelacja reszt), test Breuscha-Pagana (heteroskedastyczność) oraz stabilność współczynnika w podokresach. Wyniki testów są raportowane także wtedy, gdy wskazują problemy.
+
+## Ograniczenia
+
+1. **Korelacja, nie przyczynowość.** Modele opisują powiązania w danych obserwacyjnych. Pomijają m.in. ceny paliw i uprawnień do emisji, import, remonty elektrowni i ograniczenia sieciowe.
+2. **Zależności czasowe.** Obserwacje godzinowe są silnie skorelowane w czasie. Standardowe testy i przedziały ufności bez korekty byłyby zbyt optymistyczne, dlatego stosujemy HAC. Modele nie służą do prognoz.
+3. **Krótkie szeregi.** Archiwum rośnie z każdym uruchomieniem. Wnioski sezonowe i roczne wymagają co najmniej kilku pełnych miesięcy (a porównania rok do roku co najmniej dwóch lat).
+4. **Pogoda.** Średnia z 6 miast nie jest ważona rozmieszczeniem ani mocą instalacji farm wiatrowych i fotowoltaicznych, więc słabo odzwierciedla warunki tam, gdzie faktycznie produkuje się energię. Nie mamy wiarygodnych wag, więc ich nie zgadujemy.
+5. **Moc zainstalowana** jest dostępna rocznie, co ogranicza dokładność Capacity Factor.
+6. **Kraje sąsiednie:** różnice w statystykach źródeł i w dostępności danych mogą wpływać na porównania; w razie braku danych dla kraju raport pokazuje komunikat i pozostałe części działają dalej.
+7. **Licencja danych.** Ceny z większości stref Energy-Charts są udostępniane wyłącznie do użytku prywatnego i wewnętrznego. Raport nie dołącza cen do eksportu CSV, dopóki API nie potwierdzi otwartej licencji; przed publiczną prezentacją warto samodzielnie zweryfikować warunki.

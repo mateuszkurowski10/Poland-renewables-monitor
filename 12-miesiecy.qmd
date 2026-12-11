@@ -1,0 +1,21 @@
+---
+title: "OZE i ceny prądu w Polsce"
+subtitle: "Monitor rynku energii: ostatnie 12 miesięcy"
+date: now
+date-format: "DD.MM.YYYY, HH:mm"
+---
+
+```{python}
+PERIOD = "12m"
+```
+
+{{< include _body.qmd >}}
+
+## Sezonowość i zmiany miesiąc do miesiąca
+
+Ta sekcja korzysta z całego archiwum godzinowego (do 400 dni wstecz), nie tylko z wybranego okna.
+
+```{python}
+if ctx:
+    R.sec_seasonality()
+```
