@@ -2,3 +2,4 @@ run_utc,power_rows_added,price_rows_added,weather_rows_added,status: Energy-Char
 2026-12-11T08:00:00+00:00,9597,9601,9792,ok,ok,ok,ok,ok,ok,unavailable,ok,ok,ok
 2026-12-11T13:00:00+00:00,5,5,0,ok,ok,ok,ok,ok,ok,unavailable,ok,ok,ok
 2026-12-12T21:00:00+00:00,33,32,24,ok,ok,ok,ok,ok,ok,unavailable,ok,ok,ok
+2026-12-13T20:00:00+00:00,23,23,24,ok,ok,ok,ok,ok,ok,unavailable,ok,ok,ok
