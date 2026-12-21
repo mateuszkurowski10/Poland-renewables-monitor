@@ -2,56 +2,56 @@
   "sources": {
     "Energy-Charts: produkcja PL": {
       "status": "ok",
-      "rows": 9818,
-      "last_data_utc": "2026-12-20T09:00:00+00:00",
-      "completeness_7d": 0.994,
+      "rows": 9844,
+      "last_data_utc": "2026-12-21T11:00:00+00:00",
+      "completeness_7d": 0.988,
       "error": null,
-      "last_ok_utc": "2026-12-20T11:00:00+00:00",
-      "rows_added_last_run": 24
+      "last_ok_utc": "2026-12-21T14:00:00+00:00",
+      "rows_added_last_run": 26
     },
     "Energy-Charts: ceny RDN PL": {
       "status": "ok",
-      "rows": 9820,
-      "last_data_utc": "2026-12-20T11:00:00+00:00",
+      "rows": 9847,
+      "last_data_utc": "2026-12-21T14:00:00+00:00",
       "completeness_7d": 1.0,
       "error": null,
-      "last_ok_utc": "2026-12-20T11:00:00+00:00",
-      "rows_added_last_run": 24
+      "last_ok_utc": "2026-12-21T14:00:00+00:00",
+      "rows_added_last_run": 27
     },
     "Open-Meteo: pogoda (6 lokalizacji)": {
       "status": "ok",
-      "rows": 10008,
-      "last_data_utc": "2026-12-27T23:00:00+00:00",
+      "rows": 10032,
+      "last_data_utc": "2026-12-28T23:00:00+00:00",
       "completeness_7d": 1.0,
       "error": null,
-      "last_ok_utc": "2026-12-20T11:00:00+00:00",
+      "last_ok_utc": "2026-12-21T14:00:00+00:00",
       "rows_added_last_run": 24
     },
     "Energy-Charts: moc zainstalowana PL": {
       "status": "ok",
       "rows": 12,
       "last_data_utc": "2025-12-31",
-      "last_ok_utc": "2026-12-20T11:00:00+00:00",
+      "last_ok_utc": "2026-12-21T14:00:00+00:00",
       "error": null,
       "note": "dane roczne (stan na koniec roku); miesięczne tylko dla Niemiec"
     },
     "Energy-Charts: produkcja Niemcy": {
       "status": "ok",
-      "rows": 9813,
-      "last_data_utc": "2026-12-20T09:00:00+00:00",
+      "rows": 9840,
+      "last_data_utc": "2026-12-21T12:00:00+00:00",
       "completeness_7d": 0.994,
       "error": null,
-      "last_ok_utc": "2026-12-20T11:00:00+00:00",
-      "rows_added_last_run": 24
+      "last_ok_utc": "2026-12-21T14:00:00+00:00",
+      "rows_added_last_run": 27
     },
     "Energy-Charts: ceny RDN Niemcy": {
       "status": "ok",
-      "rows": 9815,
-      "last_data_utc": "2026-12-20T11:00:00+00:00",
+      "rows": 9842,
+      "last_data_utc": "2026-12-21T14:00:00+00:00",
       "completeness_7d": 1.0,
       "error": null,
-      "last_ok_utc": "2026-12-20T11:00:00+00:00",
-      "rows_added_last_run": 24
+      "last_ok_utc": "2026-12-21T14:00:00+00:00",
+      "rows_added_last_run": 27
     },
     "Energy-Charts: produkcja Dania": {
       "status": "unavailable",
@@ -64,32 +64,32 @@
     },
     "Energy-Charts: ceny RDN Dania": {
       "status": "ok",
-      "rows": 9815,
-      "last_data_utc": "2026-12-20T11:00:00+00:00",
+      "rows": 9842,
+      "last_data_utc": "2026-12-21T14:00:00+00:00",
       "completeness_7d": 1.0,
       "error": null,
-      "last_ok_utc": "2026-12-20T11:00:00+00:00",
-      "rows_added_last_run": 24
+      "last_ok_utc": "2026-12-21T14:00:00+00:00",
+      "rows_added_last_run": 27
     },
     "Energy-Charts: produkcja Czechy": {
       "status": "ok",
-      "rows": 9781,
-      "last_data_utc": "2026-12-20T09:00:00+00:00",
+      "rows": 9808,
+      "last_data_utc": "2026-12-21T12:00:00+00:00",
       "completeness_7d": 0.994,
       "error": null,
-      "last_ok_utc": "2026-12-20T11:00:00+00:00",
-      "rows_added_last_run": 24
+      "last_ok_utc": "2026-12-21T14:00:00+00:00",
+      "rows_added_last_run": 27
     },
     "Energy-Charts: ceny RDN Czechy": {
       "status": "ok",
-      "rows": 9783,
-      "last_data_utc": "2026-12-20T11:00:00+00:00",
+      "rows": 9810,
+      "last_data_utc": "2026-12-21T14:00:00+00:00",
       "completeness_7d": 1.0,
       "error": null,
-      "last_ok_utc": "2026-12-20T11:00:00+00:00",
-      "rows_added_last_run": 24
+      "last_ok_utc": "2026-12-21T14:00:00+00:00",
+      "rows_added_last_run": 27
     }
   },
-  "updated_utc": "2026-12-20T11:00:00+00:00",
+  "updated_utc": "2026-12-21T14:00:00+00:00",
   "price_license": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de"
 }
