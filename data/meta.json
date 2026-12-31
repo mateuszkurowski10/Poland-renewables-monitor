@@ -4,27 +4,27 @@
       "status": "unavailable",
       "rows": 9997,
       "last_data_utc": "2026-12-27T20:00:00+00:00",
-      "completeness_7d": 0.619,
-      "error": "HTTP 503",
+      "completeness_7d": 0.476,
+      "error": "HTTP 504",
       "last_ok_utc": "2026-12-28T15:00:00+00:00",
       "rows_added_last_run": 0
     },
     "Energy-Charts: ceny RDN PL": {
-      "status": "partial",
+      "status": "unavailable",
       "rows": 10016,
       "last_data_utc": "2026-12-28T15:00:00+00:00",
-      "completeness_7d": 0.732,
-      "error": "HTTP 503",
+      "completeness_7d": 0.589,
+      "error": "HTTP 504",
       "last_ok_utc": "2026-12-28T15:00:00+00:00",
       "rows_added_last_run": 0
     },
     "Open-Meteo: pogoda (6 lokalizacji)": {
       "status": "ok",
-      "rows": 10248,
-      "last_data_utc": "2027-01-06T23:00:00+00:00",
+      "rows": 10272,
+      "last_data_utc": "2027-01-07T23:00:00+00:00",
       "completeness_7d": 1.0,
       "error": null,
-      "last_ok_utc": "2026-12-30T13:00:00+00:00",
+      "last_ok_utc": "2026-12-31T13:00:00+00:00",
       "rows_added_last_run": 24
     },
     "Energy-Charts: moc zainstalowana PL": {
@@ -32,24 +32,24 @@
       "rows": 13,
       "last_data_utc": "2026-12-31",
       "last_ok_utc": "2026-12-28T15:00:00+00:00",
-      "error": "HTTP 503",
+      "error": "HTTP 504",
       "note": "dane roczne (stan na koniec roku); miesięczne tylko dla Niemiec"
     },
     "Energy-Charts: produkcja Niemcy": {
       "status": "unavailable",
       "rows": 9993,
       "last_data_utc": "2026-12-27T21:00:00+00:00",
-      "completeness_7d": 0.625,
-      "error": "HTTP 503",
+      "completeness_7d": 0.482,
+      "error": "HTTP 504",
       "last_ok_utc": "2026-12-28T15:00:00+00:00",
       "rows_added_last_run": 0
     },
     "Energy-Charts: ceny RDN Niemcy": {
-      "status": "partial",
+      "status": "unavailable",
       "rows": 10011,
       "last_data_utc": "2026-12-28T15:00:00+00:00",
-      "completeness_7d": 0.732,
-      "error": "HTTP 503",
+      "completeness_7d": 0.589,
+      "error": "HTTP 504",
       "last_ok_utc": "2026-12-28T15:00:00+00:00",
       "rows_added_last_run": 0
     },
@@ -58,16 +58,16 @@
       "rows": 0,
       "last_data_utc": null,
       "completeness_7d": 0.0,
-      "error": "HTTP 503",
+      "error": "HTTP 502",
       "last_ok_utc": null,
       "rows_added_last_run": 0
     },
     "Energy-Charts: ceny RDN Dania": {
-      "status": "partial",
+      "status": "unavailable",
       "rows": 10011,
       "last_data_utc": "2026-12-28T15:00:00+00:00",
-      "completeness_7d": 0.732,
-      "error": "HTTP 503",
+      "completeness_7d": 0.589,
+      "error": "HTTP 504",
       "last_ok_utc": "2026-12-28T15:00:00+00:00",
       "rows_added_last_run": 0
     },
@@ -75,21 +75,21 @@
       "status": "unavailable",
       "rows": 9960,
       "last_data_utc": "2026-12-27T20:00:00+00:00",
-      "completeness_7d": 0.619,
-      "error": "HTTP 503",
+      "completeness_7d": 0.476,
+      "error": "HTTP 504",
       "last_ok_utc": "2026-12-28T15:00:00+00:00",
       "rows_added_last_run": 0
     },
     "Energy-Charts: ceny RDN Czechy": {
-      "status": "partial",
+      "status": "unavailable",
       "rows": 9979,
       "last_data_utc": "2026-12-28T15:00:00+00:00",
-      "completeness_7d": 0.732,
-      "error": "HTTP 503",
+      "completeness_7d": 0.589,
+      "error": "HTTP 504",
       "last_ok_utc": "2026-12-28T15:00:00+00:00",
       "rows_added_last_run": 0
     }
   },
-  "updated_utc": "2026-12-30T13:00:00+00:00",
+  "updated_utc": "2026-12-31T13:00:00+00:00",
   "price_license": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de"
 }
