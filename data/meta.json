@@ -4,7 +4,7 @@
       "status": "unavailable",
       "rows": 9997,
       "last_data_utc": "2026-12-27T20:00:00+00:00",
-      "completeness_7d": 0.327,
+      "completeness_7d": 0.196,
       "error": "HTTP 504",
       "last_ok_utc": "2026-12-28T15:00:00+00:00",
       "rows_added_last_run": 0
@@ -13,18 +13,18 @@
       "status": "unavailable",
       "rows": 10016,
       "last_data_utc": "2026-12-28T15:00:00+00:00",
-      "completeness_7d": 0.44,
+      "completeness_7d": 0.31,
       "error": "HTTP 504",
       "last_ok_utc": "2026-12-28T15:00:00+00:00",
       "rows_added_last_run": 0
     },
     "Open-Meteo: pogoda (6 lokalizacji)": {
       "status": "ok",
-      "rows": 10296,
-      "last_data_utc": "2027-01-08T23:00:00+00:00",
+      "rows": 10320,
+      "last_data_utc": "2027-01-09T23:00:00+00:00",
       "completeness_7d": 1.0,
       "error": null,
-      "last_ok_utc": "2027-01-01T14:00:00+00:00",
+      "last_ok_utc": "2027-01-02T12:00:00+00:00",
       "rows_added_last_run": 24
     },
     "Energy-Charts: moc zainstalowana PL": {
@@ -39,7 +39,7 @@
       "status": "unavailable",
       "rows": 9993,
       "last_data_utc": "2026-12-27T21:00:00+00:00",
-      "completeness_7d": 0.333,
+      "completeness_7d": 0.202,
       "error": "HTTP 504",
       "last_ok_utc": "2026-12-28T15:00:00+00:00",
       "rows_added_last_run": 0
@@ -48,7 +48,7 @@
       "status": "unavailable",
       "rows": 10011,
       "last_data_utc": "2026-12-28T15:00:00+00:00",
-      "completeness_7d": 0.44,
+      "completeness_7d": 0.31,
       "error": "HTTP 504",
       "last_ok_utc": "2026-12-28T15:00:00+00:00",
       "rows_added_last_run": 0
@@ -66,7 +66,7 @@
       "status": "unavailable",
       "rows": 10011,
       "last_data_utc": "2026-12-28T15:00:00+00:00",
-      "completeness_7d": 0.44,
+      "completeness_7d": 0.31,
       "error": "HTTP 504",
       "last_ok_utc": "2026-12-28T15:00:00+00:00",
       "rows_added_last_run": 0
@@ -75,7 +75,7 @@
       "status": "unavailable",
       "rows": 9960,
       "last_data_utc": "2026-12-27T20:00:00+00:00",
-      "completeness_7d": 0.327,
+      "completeness_7d": 0.196,
       "error": "HTTP 504",
       "last_ok_utc": "2026-12-28T15:00:00+00:00",
       "rows_added_last_run": 0
@@ -84,12 +84,12 @@
       "status": "unavailable",
       "rows": 9979,
       "last_data_utc": "2026-12-28T15:00:00+00:00",
-      "completeness_7d": 0.44,
+      "completeness_7d": 0.31,
       "error": "HTTP 504",
       "last_ok_utc": "2026-12-28T15:00:00+00:00",
       "rows_added_last_run": 0
     }
   },
-  "updated_utc": "2027-01-01T14:00:00+00:00",
+  "updated_utc": "2027-01-02T12:00:00+00:00",
   "price_license": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de"
 }
